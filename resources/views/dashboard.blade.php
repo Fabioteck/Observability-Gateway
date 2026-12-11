@@ -863,8 +863,6 @@
                     updateServiceStatus('service-redis', services.redis);
                     updateServiceStatus('service-nostr', services.nostr);
                     updateServiceStatus('service-fail2ban', services.fail2ban);
-                    updateServiceStatus('service-macbook-m1', services.macbook_m1);
-                    updateServiceStatus('service-rpi4-8gb', services.rpi4_8gb);
 
                     // System Info
                     const sys = d.system_info || {};
