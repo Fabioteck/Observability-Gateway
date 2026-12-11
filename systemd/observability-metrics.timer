@@ -1,0 +1,11 @@
+[Unit]
+Description=Run Observability Gateway Metrics Collector every minute
+Requires=observability-metrics.service
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=1min
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

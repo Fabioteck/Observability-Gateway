@@ -1,0 +1,14 @@
+[Unit]
+Description=Observability Gateway Metrics Collector
+After=network.target redis.service postgresql.service
+
+[Service]
+Type=oneshot
+User=fabio
+WorkingDirectory=/var/www/observability-gateway
+ExecStart=/usr/bin/php /var/www/observability-gateway/artisan metrics:collect
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

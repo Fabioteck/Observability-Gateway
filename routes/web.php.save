@@ -1,0 +1,123 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use App\Domain\Gateway\Controllers\GatewayController;
+use App\Domain\Metrics\Controllers\DashboardController;
+
+// Redirect alla dashboard principale
+Route::get('/', fn() => redirect('/dashboard'));
+
+// Rotte di Autenticazione (Pubbliche)
+Route::get('/login', fn() => view('auth.login'))->name('login');
+
+Route::post('/login', function (Request $request) {
+    $credentials = $request->validate([
+        'email' => ['required', 'email'],
+        'password' => ['required'],
+    ]);
+
+    if (Auth::attempt($credentials)) {
+        $request->session()->regenerate();
+        return redirect()->intended('/dashboard');
+    }
+
+    return back()->withErrors([
+        'email' => 'Le credenziali fornite non sono corrette.',
+    ])->onlyInput('email');
+})->name('login.post');
+
+// Rotta Gateway per il tracciamento dei click dei domini esterni
+Route::get('/t/{slug}', GatewayController::class)->name('gateway.redirect');
+
+// Gruppo di Rotte Protette (Accessibili solo dopo il Login)
+Route::middleware(['auth'])->group(function () {
+    
+    // Vista Dashboard principale
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard.index');
+    
+    // API Live Bare Metal (Polling asincrono del frontend)
+    Route::get('/api/metrics/live', [DashboardController::class, 'liveApi'])->name('api.metrics.live');
+    
+    // Visualizzazione volante a schermo intero del Grafo di Graphify nel browser
+    Route::get('/dashboard/dev-graph', function () {
+        $path = base_path('graphify-out/graph.html');
+        if (!file_exists($path)) {
+            abort(404, 'File graph.html non trovato in graphify-out/. Esegui prima graphify.');
+        }
+        return response(file_get_contents($path), 200)
+            ->header('Content-Type', 'text/html');
+    })->name('dashboard.dev-graph');
+
+    // Integrazione del Grafo via Iframe dentro la vista Dashboard (quello usato da Gemini)
+    Route::get('/dashboard/architecture-graph', function () {
+        $path = base_path('graphify-out/graph.html');
+        if (!file_exists($path)) {
+            abort(404, 'Grafo non trovato. Esegui prima graphify.');
+        }
+        return response(file_get_contents($path), 200)
+            ->header('Content-Type', 'text/html');
+    })->name('dashboard.graph');
+    
+});
+<?php
+
+use Illuminate\Support\Facades\Route;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use App\Domain\Gateway\Controllers\GatewayController;
+use App\Domain\Metrics\Controllers\DashboardController;
+
+// Redirect alla dashboard principale
+Route::get('/', fn() => redirect('/dashboard'));
+
+// Rotte di Autenticazione (Pubbliche)
+Route::get('/login', fn() => view('auth.login'))->name('login');
+
+Route::post('/login', function (Request $request) {
+    $credentials = $request->validate([
+        'email' => ['required', 'email'],
+        'password' => ['required'],
+    ]);
+
+    if (Auth::attempt($credentials)) {
+        $request->session()->regenerate();
+        return redirect()->intended('/dashboard');
+    }
+
+    return back()->withErrors([
+        'email' => 'Le credenziali fornite non sono corrette.',
+    ])->onlyInput('email');
+})->name('login.post');
+
+// Rotta Gateway per il tracciamento dei click dei domini esterni
+Route::get('/t/{slug}', GatewayController::class)->name('gateway.redirect');
+
+// Gruppo di Rotte Protette (Accessibili solo dopo il Login)
+Route::middleware(['auth'])->group(function () {
+    
+    // Vista Dashboard principale
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard.index');
+    
+    // API Live Bare Metal (Polling asincrono del frontend)
+    Route::get('/api/metrics/live', [DashboardController::class, 'liveApi'])->name('api.metrics.live');
+    
+    // Visualizzazione volante a schermo intero del Grafo di Graphify nel browser
+    Route::get('/dashboard/dev-graph', function () {
+        $path = base_path('graphify-out/graph.html');
+        if (!file_exists($path)) {
+            abort(404, 'File graph.html non trovato in graphify-out/. Esegui prima graphify.');
+        }
+        return response(file_get_contents($path), 200)
+            ->header('Content-Type', 'text/html');
+    })->name('dashboard.dev-graph');
+
+    // Integrazione del Grafo via Iframe dentro la vista Dashboard (quello usato da Gemini)
+    Route::get('/dashboard/architecture-graph', function () {
+        $path = base_path('graphify-out/graph.html');
+        if (!file_exists($path)) {
+            abort(404, 'Grafo non trovato. Esegui prima graphify.');
+        }
+        return response(file_get_contents($path), 200)
+            ->header('Content-Type', 'text/html

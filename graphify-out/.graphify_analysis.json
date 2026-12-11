@@ -1,0 +1,398 @@
+{
+  "communities": {
+    "0": [
+      "database_migrations_0001_01_01_000000_create_users_table",
+      "database_migrations_0001_01_01_000000_create_users_table_closure_1",
+      "database_migrations_0001_01_01_000000_create_users_table_closure_2",
+      "database_migrations_0001_01_01_000000_create_users_table_closure_3",
+      "database_migrations_0001_01_01_000000_create_users_table_down",
+      "database_migrations_0001_01_01_000000_create_users_table_up",
+      "database_migrations_0001_01_01_000001_create_cache_table",
+      "database_migrations_0001_01_01_000001_create_cache_table_closure_1",
+      "database_migrations_0001_01_01_000001_create_cache_table_closure_2",
+      "database_migrations_0001_01_01_000001_create_cache_table_down",
+      "database_migrations_0001_01_01_000001_create_cache_table_up",
+      "database_migrations_0001_01_01_000002_create_jobs_table",
+      "database_migrations_0001_01_01_000002_create_jobs_table_closure_1",
+      "database_migrations_0001_01_01_000002_create_jobs_table_closure_2",
+      "database_migrations_0001_01_01_000002_create_jobs_table_closure_3",
+      "database_migrations_0001_01_01_000002_create_jobs_table_down",
+      "database_migrations_0001_01_01_000002_create_jobs_table_up",
+      "database_migrations_2026_10_16_140000_create_gateway_clicks_table",
+      "database_migrations_2026_10_16_140000_create_gateway_clicks_table_closure_1",
+      "database_migrations_2026_10_16_140000_create_gateway_clicks_table_down",
+      "database_migrations_2026_10_16_140000_create_gateway_clicks_table_up",
+      "database_migrations_2026_10_16_150000_create_host_metrics_table",
+      "database_migrations_2026_10_16_150000_create_host_metrics_table_closure_1",
+      "database_migrations_2026_10_16_150000_create_host_metrics_table_down",
+      "database_migrations_2026_10_16_150000_create_host_metrics_table_up",
+      "illuminate_database_migrations_migration",
+      "illuminate_database_schema_blueprint",
+      "illuminate_support_facades_schema"
+    ],
+    "1": [
+      "composer",
+      "composer_autoload",
+      "composer_autoload_dev",
+      "composer_autoload_dev_psr_4",
+      "composer_autoload_psr_4",
+      "composer_description",
+      "composer_extra",
+      "composer_extra_laravel",
+      "composer_keywords",
+      "composer_laravel_dont_discover",
+      "composer_license",
+      "composer_minimum_stability",
+      "composer_name",
+      "composer_prefer_stable",
+      "composer_psr_4_app",
+      "composer_psr_4_database_factories",
+      "composer_psr_4_database_seeders",
+      "composer_psr_4_tests",
+      "composer_require",
+      "composer_require_laravel_framework",
+      "composer_require_laravel_tinker",
+      "composer_require_php",
+      "composer_schema",
+      "composer_type"
+    ],
+    "2": [
+      "app_models_user",
+      "app_models_user_user",
+      "app_models_user_user_casts",
+      "config_auth",
+      "config_cache",
+      "config_database",
+      "config_session",
+      "database_factories_userfactory",
+      "database_factories_userfactory_closure_1",
+      "database_factories_userfactory_userfactory",
+      "database_factories_userfactory_userfactory_definition",
+      "database_factories_userfactory_userfactory_unverified",
+      "illuminate_database_eloquent_attributes_fillable",
+      "illuminate_database_eloquent_attributes_hidden",
+      "illuminate_database_eloquent_factories_factory",
+      "illuminate_database_eloquent_factories_hasfactory",
+      "illuminate_foundation_auth_user",
+      "illuminate_notifications_notifiable",
+      "illuminate_support_facades_hash",
+      "illuminate_support_str",
+      "pdo_mysql",
+      "static"
+    ],
+    "3": [
+      "package",
+      "package_devdependencies",
+      "package_devdependencies_concurrently",
+      "package_devdependencies_laravel_vite_plugin",
+      "package_devdependencies_tailwindcss",
+      "package_devdependencies_tailwindcss_vite",
+      "package_devdependencies_vite",
+      "package_optionaldependencies",
+      "package_optionaldependencies_laravel_multiplex",
+      "package_private",
+      "package_schema",
+      "package_scripts",
+      "package_scripts_build",
+      "package_scripts_dev",
+      "package_type",
+      "ref_concurrently",
+      "ref_laravel_multiplex",
+      "ref_laravel_vite_plugin",
+      "ref_tailwindcss",
+      "ref_tailwindcss_vite",
+      "ref_vite",
+      "vite_config"
+    ],
+    "4": [
+      "app_domain_gateway_controllers_gatewaycontroller",
+      "app_domain_gateway_controllers_gatewaycontroller_gatewaycontroller",
+      "app_domain_gateway_controllers_gatewaycontroller_gatewaycontroller_invoke",
+      "app_domain_gateway_jobs_recordgatewayclick",
+      "app_domain_gateway_jobs_recordgatewayclick_recordgatewayclick",
+      "app_domain_gateway_jobs_recordgatewayclick_recordgatewayclick_construct",
+      "app_domain_gateway_jobs_recordgatewayclick_recordgatewayclick_handle",
+      "app_http_controllers_controller",
+      "app_http_controllers_controller_controller",
+      "bootstrap_app",
+      "bootstrap_app_closure_1",
+      "bootstrap_app_closure_2",
+      "bootstrap_app_closure_3",
+      "illuminate_contracts_queue_shouldqueue",
+      "illuminate_foundation_application",
+      "illuminate_foundation_configuration_exceptions",
+      "illuminate_foundation_configuration_middleware",
+      "illuminate_foundation_queue_queueable",
+      "illuminate_http_redirectresponse",
+      "illuminate_http_request",
+      "public_index"
+    ],
+    "5": [
+      "app_domain_metrics_commands_collectmetricscommand",
+      "app_domain_metrics_commands_collectmetricscommand_collectmetricscommand",
+      "app_domain_metrics_commands_collectmetricscommand_collectmetricscommand_calculatecpudelta",
+      "app_domain_metrics_commands_collectmetricscommand_collectmetricscommand_getmemoryandcpustats",
+      "app_domain_metrics_commands_collectmetricscommand_collectmetricscommand_getramstats",
+      "app_domain_metrics_commands_collectmetricscommand_collectmetricscommand_handle",
+      "app_domain_metrics_commands_collectmetricscommand_collectmetricscommand_parseprocstat",
+      "command",
+      "illuminate_console_command",
+      "illuminate_support_facades_db",
+      "illuminate_support_facades_redis"
+    ],
+    "6": [
+      "app_domain_metrics_controllers_dashboardcontroller",
+      "app_domain_metrics_controllers_dashboardcontroller_dashboardcontroller",
+      "app_domain_metrics_controllers_dashboardcontroller_dashboardcontroller_index",
+      "app_domain_metrics_controllers_dashboardcontroller_dashboardcontroller_liveapi",
+      "illuminate_http_jsonresponse",
+      "illuminate_routing_controller",
+      "illuminate_support_facades_route",
+      "illuminate_view_view",
+      "routes_web",
+      "routes_web_get",
+      "routes_web_get_login"
+    ],
+    "7": [
+      "composer_scripts",
+      "composer_scripts_dev",
+      "composer_scripts_post_autoload_dump",
+      "composer_scripts_post_create_project_cmd",
+      "composer_scripts_post_root_package_install",
+      "composer_scripts_post_update_cmd",
+      "composer_scripts_pre_package_uninstall",
+      "composer_scripts_setup",
+      "composer_scripts_test"
+    ],
+    "8": [
+      "composer_require_dev",
+      "composer_require_dev_fakerphp_faker",
+      "composer_require_dev_laravel_pail",
+      "composer_require_dev_laravel_pao",
+      "composer_require_dev_laravel_pint",
+      "composer_require_dev_mockery_mockery",
+      "composer_require_dev_nunomaduro_collision",
+      "composer_require_dev_phpunit_phpunit"
+    ],
+    "9": [
+      "composer_allow_plugins_pestphp_pest_plugin",
+      "composer_allow_plugins_php_http_discovery",
+      "composer_config",
+      "composer_config_allow_plugins",
+      "composer_config_optimize_autoloader",
+      "composer_config_preferred_install",
+      "composer_config_sort_packages"
+    ],
+    "10": [
+      "app_providers_appserviceprovider",
+      "app_providers_appserviceprovider_appserviceprovider",
+      "app_providers_appserviceprovider_appserviceprovider_boot",
+      "app_providers_appserviceprovider_appserviceprovider_register",
+      "bootstrap_providers",
+      "illuminate_support_serviceprovider"
+    ],
+    "11": [
+      "illuminate_foundation_testing_testcase",
+      "tests_feature_exampletest",
+      "tests_feature_exampletest_exampletest",
+      "tests_feature_exampletest_exampletest_test_the_application_returns_a_successful_response",
+      "tests_testcase",
+      "tests_testcase_testcase"
+    ],
+    "12": [
+      "config_logging",
+      "monolog_handler_nullhandler",
+      "monolog_handler_streamhandler",
+      "monolog_handler_syslogudphandler",
+      "monolog_processor_psrlogmessageprocessor"
+    ],
+    "13": [
+      "database_seeders_databaseseeder",
+      "database_seeders_databaseseeder_databaseseeder",
+      "database_seeders_databaseseeder_databaseseeder_run",
+      "illuminate_database_console_seeds_withoutmodelevents",
+      "illuminate_database_seeder"
+    ],
+    "14": [
+      "illuminate_foundation_inspiring",
+      "illuminate_support_facades_artisan",
+      "routes_console",
+      "routes_console_closure_1"
+    ],
+    "15": [
+      "phpunit_framework_testcase",
+      "tests_unit_exampletest",
+      "tests_unit_exampletest_exampletest",
+      "tests_unit_exampletest_exampletest_test_that_true_is_true"
+    ],
+    "16": [
+      "application",
+      "argvinput",
+      "artisan"
+    ],
+    "17": [
+      "config_app"
+    ],
+    "18": [
+      "config_filesystems"
+    ],
+    "19": [
+      "config_mail"
+    ],
+    "20": [
+      "config_queue"
+    ],
+    "21": [
+      "config_services"
+    ],
+    "22": [
+      "resources_js_app"
+    ],
+    "23": [
+      "resources_views_dashboard_blade"
+    ],
+    "24": [
+      "resources_views_welcome_blade"
+    ]
+  },
+  "cohesion": {
+    "0": 0.11904761904761904,
+    "1": 0.08333333333333333,
+    "2": 0.11688311688311688,
+    "3": 0.09956709956709957,
+    "4": 0.1380952380952381,
+    "5": 0.2727272727272727,
+    "6": 0.23636363636363636,
+    "7": 0.2222222222222222,
+    "8": 0.25,
+    "9": 0.2857142857142857,
+    "10": 0.4,
+    "11": 0.4666666666666667,
+    "12": 0.4,
+    "13": 0.6,
+    "14": 0.5,
+    "15": 0.6666666666666666,
+    "16": 0.6666666666666666,
+    "17": 1.0,
+    "18": 1.0,
+    "19": 1.0,
+    "20": 1.0,
+    "21": 1.0,
+    "22": 1.0,
+    "23": 1.0,
+    "24": 1.0
+  },
+  "gods": [
+    {
+      "id": "composer_scripts",
+      "label": "scripts",
+      "degree": 9
+    },
+    {
+      "id": "app_models_user_user",
+      "label": "User",
+      "degree": 8
+    },
+    {
+      "id": "composer_require_dev",
+      "label": "require-dev",
+      "degree": 8
+    },
+    {
+      "id": "app_domain_metrics_commands_collectmetricscommand_collectmetricscommand",
+      "label": "CollectMetricsCommand",
+      "degree": 7
+    },
+    {
+      "id": "app_domain_gateway_jobs_recordgatewayclick_recordgatewayclick",
+      "label": "RecordGatewayClick",
+      "degree": 6
+    },
+    {
+      "id": "app_providers_appserviceprovider_appserviceprovider",
+      "label": "AppServiceProvider",
+      "degree": 5
+    },
+    {
+      "id": "database_factories_userfactory_userfactory",
+      "label": "UserFactory",
+      "degree": 5
+    },
+    {
+      "id": "app_domain_metrics_controllers_dashboardcontroller_dashboardcontroller",
+      "label": "DashboardController",
+      "degree": 5
+    },
+    {
+      "id": "composer_config",
+      "label": "config",
+      "degree": 5
+    },
+    {
+      "id": "tests_testcase_testcase",
+      "label": "TestCase",
+      "degree": 4
+    }
+  ],
+  "surprises": [
+    {
+      "source": "ExampleTest",
+      "target": "TestCase",
+      "source_files": [
+        "tests/Feature/ExampleTest.php",
+        "tests/TestCase.php"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "inherits",
+      "why": "cross-file semantic connection"
+    },
+    {
+      "source": "GatewayController",
+      "target": "Controller",
+      "source_files": [
+        "app/Domain/Gateway/Controllers/GatewayController.php",
+        "app/Http/Controllers/Controller.php"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "inherits",
+      "why": "cross-file semantic connection"
+    }
+  ],
+  "questions": [
+    {
+      "type": "bridge_node",
+      "question": "Why does `scripts` connect `scripts` to `composer.json`?",
+      "why": "High betweenness centrality (0.017) - this node is a cross-community bridge."
+    },
+    {
+      "type": "isolated_nodes",
+      "question": "What connects `concurrently`, `@laravel/multiplex`, `tailwindcss` to the rest of the system?",
+      "why": "3 weakly-connected nodes found - possible documentation gaps or missing edges."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `Illuminate\\Database\\Schema\\Blueprint` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.11904761904761904 - nodes in this community are weakly interconnected."
+    },
+    {
+      "type": "bridge_node",
+      "question": "Why does `require-dev` connect `require-dev` to `composer.json`?",
+      "why": "High betweenness centrality (0.015) - this node is a cross-community bridge."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `composer.json` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.08333333333333333 - nodes in this community are weakly interconnected."
+    },
+    {
+      "type": "bridge_node",
+      "question": "Why does `config` connect `config` to `composer.json`?",
+      "why": "High betweenness centrality (0.013) - this node is a cross-community bridge."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `User` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.11688311688311688 - nodes in this community are weakly interconnected."
+    }
+  ]
+}

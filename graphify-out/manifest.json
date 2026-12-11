@@ -1,0 +1,236 @@
+{
+  "app/Domain/Gateway/Controllers/GatewayController.php": {
+    "mtime": 1792152037.3775403,
+    "seen": 1792158587.2112813,
+    "ast_hash": "deda10bf8d2161fab687b769e88448e8",
+    "semantic_hash": "deda10bf8d2161fab687b769e88448e8"
+  },
+  "app/Domain/Gateway/Jobs/RecordGatewayClick.php": {
+    "mtime": 1792151900.6759725,
+    "seen": 1792158587.211308,
+    "ast_hash": "ddc6823e71e849107eec560dead99fe4",
+    "semantic_hash": "ddc6823e71e849107eec560dead99fe4"
+  },
+  "app/Domain/Metrics/Commands/CollectMetricsCommand.php": {
+    "mtime": 1792153473.0631728,
+    "seen": 1792158587.2113209,
+    "ast_hash": "70d8c60443eee7525f91828afeaecfa1",
+    "semantic_hash": "70d8c60443eee7525f91828afeaecfa1"
+  },
+  "app/Domain/Metrics/Controllers/DashboardController.php": {
+    "mtime": 1792154725.9350693,
+    "seen": 1792158587.2113314,
+    "ast_hash": "39cc1dc6a36c982aeff4386b8652ecf1",
+    "semantic_hash": "39cc1dc6a36c982aeff4386b8652ecf1"
+  },
+  "app/Http/Controllers/Controller.php": {
+    "mtime": 1790776605.0,
+    "seen": 1792158587.211341,
+    "ast_hash": "25a307335c0719bc9a91b3f7babd186d",
+    "semantic_hash": "25a307335c0719bc9a91b3f7babd186d"
+  },
+  "app/Models/User.php": {
+    "mtime": 1790776605.0,
+    "seen": 1792158587.2113497,
+    "ast_hash": "ca00ef9e587df52eeb3f687855f5c234",
+    "semantic_hash": "ca00ef9e587df52eeb3f687855f5c234"
+  },
+  "app/Providers/AppServiceProvider.php": {
+    "mtime": 1790776605.0,
+    "seen": 1792158587.211359,
+    "ast_hash": "c0094f35cad6bba7636002a62186dae4",
+    "semantic_hash": "c0094f35cad6bba7636002a62186dae4"
+  },
+  "artisan": {
+    "mtime": 1790776605.0,
+    "seen": 1792158587.2113671,
+    "ast_hash": "e66bb13691f6184c762c196427d8e685",
+    "semantic_hash": "e66bb13691f6184c762c196427d8e685"
+  },
+  "bootstrap/app.php": {
+    "mtime": 1792153617.0706215,
+    "seen": 1792158587.2113748,
+    "ast_hash": "d06ad39313cf1d88c0cd5dd2bd682066",
+    "semantic_hash": "d06ad39313cf1d88c0cd5dd2bd682066"
+  },
+  "bootstrap/providers.php": {
+    "mtime": 1790776605.0,
+    "seen": 1792158587.2113838,
+    "ast_hash": "888c810b5a4720916f07aa05dd2c2dd3",
+    "semantic_hash": "888c810b5a4720916f07aa05dd2c2dd3"
+  },
+  "composer.json": {
+    "mtime": 1790776605.0,
+    "seen": 1792158587.2113922,
+    "ast_hash": "b370cf2d87c4de59dd4c1c90a1f0adbd",
+    "semantic_hash": "b370cf2d87c4de59dd4c1c90a1f0adbd"
+  },
+  "config/app.php": {
+    "mtime": 1790776605.0,
+    "seen": 1792158587.2114022,
+    "ast_hash": "8befef279da74e4a8e393cb3d59fd354",
+    "semantic_hash": "8befef279da74e4a8e393cb3d59fd354"
+  },
+  "config/auth.php": {
+    "mtime": 1790776605.0,
+    "seen": 1792158587.2114105,
+    "ast_hash": "26354511ab860b301f2a3554bc388b91",
+    "semantic_hash": "26354511ab860b301f2a3554bc388b91"
+  },
+  "config/cache.php": {
+    "mtime": 1790776605.0,
+    "seen": 1792158587.2114182,
+    "ast_hash": "9775fa662b3c35e5f130b66f785155d2",
+    "semantic_hash": "9775fa662b3c35e5f130b66f785155d2"
+  },
+  "config/database.php": {
+    "mtime": 1792090196.7353776,
+    "seen": 1792158587.2114258,
+    "ast_hash": "aa7fc0095b292aa2ca1e014f2853c42b",
+    "semantic_hash": "aa7fc0095b292aa2ca1e014f2853c42b"
+  },
+  "config/filesystems.php": {
+    "mtime": 1790776605.0,
+    "seen": 1792158587.2114341,
+    "ast_hash": "bde1aa1027f0448f17348dbd93f3d7ea",
+    "semantic_hash": "bde1aa1027f0448f17348dbd93f3d7ea"
+  },
+  "config/logging.php": {
+    "mtime": 1790776605.0,
+    "seen": 1792158587.2114422,
+    "ast_hash": "57cabdaa04bc44810fedbea9ce77b052",
+    "semantic_hash": "57cabdaa04bc44810fedbea9ce77b052"
+  },
+  "config/mail.php": {
+    "mtime": 1790776605.0,
+    "seen": 1792158587.2114503,
+    "ast_hash": "18601a927b48d38337ba2077426a7d60",
+    "semantic_hash": "18601a927b48d38337ba2077426a7d60"
+  },
+  "config/queue.php": {
+    "mtime": 1790776605.0,
+    "seen": 1792158587.2114582,
+    "ast_hash": "f98ce92e7bf51db1fabaf8a30e12fc5a",
+    "semantic_hash": "f98ce92e7bf51db1fabaf8a30e12fc5a"
+  },
+  "config/services.php": {
+    "mtime": 1790776605.0,
+    "seen": 1792158587.211466,
+    "ast_hash": "918f5aa09663e375f4570301a91548f9",
+    "semantic_hash": "918f5aa09663e375f4570301a91548f9"
+  },
+  "config/session.php": {
+    "mtime": 1790776605.0,
+    "seen": 1792158587.2114742,
+    "ast_hash": "5ea7169252ec3cc7fad471f5cd0d7678",
+    "semantic_hash": "5ea7169252ec3cc7fad471f5cd0d7678"
+  },
+  "database/factories/UserFactory.php": {
+    "mtime": 1790776605.0,
+    "seen": 1792158587.2114818,
+    "ast_hash": "1c9f381f9c2bc3027971a3bfdbe99164",
+    "semantic_hash": "1c9f381f9c2bc3027971a3bfdbe99164"
+  },
+  "database/migrations/0001_01_01_000000_create_users_table.php": {
+    "mtime": 1790776605.0,
+    "seen": 1792158587.2114916,
+    "ast_hash": "138280095e9d19f2ba6fb830415602e2",
+    "semantic_hash": "138280095e9d19f2ba6fb830415602e2"
+  },
+  "database/migrations/0001_01_01_000001_create_cache_table.php": {
+    "mtime": 1790776605.0,
+    "seen": 1792158587.2114995,
+    "ast_hash": "6952fb360e8d8b84e6f47573e4459d48",
+    "semantic_hash": "6952fb360e8d8b84e6f47573e4459d48"
+  },
+  "database/migrations/0001_01_01_000002_create_jobs_table.php": {
+    "mtime": 1790776605.0,
+    "seen": 1792158587.2115076,
+    "ast_hash": "b0603b9fa0a27473971da76bb0c42ee1",
+    "semantic_hash": "b0603b9fa0a27473971da76bb0c42ee1"
+  },
+  "database/migrations/2026_10_16_140000_create_gateway_clicks_table.php": {
+    "mtime": 1792151892.997109,
+    "seen": 1792158587.2115157,
+    "ast_hash": "01c8fac984e68ef5a0ac96661a2dec7c",
+    "semantic_hash": "01c8fac984e68ef5a0ac96661a2dec7c"
+  },
+  "database/migrations/2026_10_16_150000_create_host_metrics_table.php": {
+    "mtime": 1792153248.3021502,
+    "seen": 1792158587.2115247,
+    "ast_hash": "e827c993d4d81b4c10b1531fe655ecf5",
+    "semantic_hash": "e827c993d4d81b4c10b1531fe655ecf5"
+  },
+  "database/seeders/DatabaseSeeder.php": {
+    "mtime": 1790776605.0,
+    "seen": 1792158587.2115326,
+    "ast_hash": "ab1e985d74209458e33e0f4eb89fb77e",
+    "semantic_hash": "ab1e985d74209458e33e0f4eb89fb77e"
+  },
+  "package.json": {
+    "mtime": 1790776605.0,
+    "seen": 1792158587.2115402,
+    "ast_hash": "59ec21ff5f1f5b3acb8f2f82c8b6dc77",
+    "semantic_hash": "59ec21ff5f1f5b3acb8f2f82c8b6dc77"
+  },
+  "public/index.php": {
+    "mtime": 1790776605.0,
+    "seen": 1792158587.2115479,
+    "ast_hash": "d8eda274115af5fd2aaa8230af329ef7",
+    "semantic_hash": "d8eda274115af5fd2aaa8230af329ef7"
+  },
+  "resources/js/app.js": {
+    "mtime": 1790776605.0,
+    "seen": 1792158587.211556,
+    "ast_hash": "b519d08ef66fd54910edbedba6181ec2",
+    "semantic_hash": "b519d08ef66fd54910edbedba6181ec2"
+  },
+  "resources/views/dashboard.blade.php": {
+    "mtime": 1792154901.3540552,
+    "seen": 1792158587.2115643,
+    "ast_hash": "1aa0ebf9e55a26e8cf5d9ef7b44bee91",
+    "semantic_hash": "1aa0ebf9e55a26e8cf5d9ef7b44bee91"
+  },
+  "resources/views/welcome.blade.php": {
+    "mtime": 1790776605.0,
+    "seen": 1792158587.2115724,
+    "ast_hash": "1a03818ea91deb4f3989c6c994e5867c",
+    "semantic_hash": "1a03818ea91deb4f3989c6c994e5867c"
+  },
+  "routes/console.php": {
+    "mtime": 1790776605.0,
+    "seen": 1792158587.2115805,
+    "ast_hash": "3c6ce2e6d16444282b24a9aa63885563",
+    "semantic_hash": "3c6ce2e6d16444282b24a9aa63885563"
+  },
+  "routes/web.php": {
+    "mtime": 1792155790.6955364,
+    "seen": 1792158587.2115886,
+    "ast_hash": "abb8c392a8ed7f352fb5353eae72faf0",
+    "semantic_hash": "abb8c392a8ed7f352fb5353eae72faf0"
+  },
+  "tests/Feature/ExampleTest.php": {
+    "mtime": 1790776605.0,
+    "seen": 1792158587.2115965,
+    "ast_hash": "0f4d91c9c5bbcd4e2f46cf885acb7fb6",
+    "semantic_hash": "0f4d91c9c5bbcd4e2f46cf885acb7fb6"
+  },
+  "tests/TestCase.php": {
+    "mtime": 1790776605.0,
+    "seen": 1792158587.211604,
+    "ast_hash": "7e567dc27e68d5b57bae16af07f68907",
+    "semantic_hash": "7e567dc27e68d5b57bae16af07f68907"
+  },
+  "tests/Unit/ExampleTest.php": {
+    "mtime": 1790776605.0,
+    "seen": 1792158587.2116122,
+    "ast_hash": "3f679e9508c834f0ad95943455fcd836",
+    "semantic_hash": "3f679e9508c834f0ad95943455fcd836"
+  },
+  "vite.config.js": {
+    "mtime": 1790776605.0,
+    "seen": 1792158587.21162,
+    "ast_hash": "8ef22d264079dab94f6d36526b0cb1bc",
+    "semantic_hash": "8ef22d264079dab94f6d36526b0cb1bc"
+  }
+}
