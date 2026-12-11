@@ -213,6 +213,20 @@
     </div>
     @endif
 
+    @if(!empty($missionText))
+    <div style="background: #f0fdf4; border-left: 4px solid #10b981; padding: 12px 15px; margin-bottom: 18px; border-radius: 4px;">
+        <div style="font-size: 9pt; font-weight: bold; color: #065f46; text-transform: uppercase; margin-bottom: 5px;">Visione, Identità &amp; Missione del Progetto</div>
+        <div style="font-size: 9.5pt; color: #1e293b; line-height: 1.5;">{!! nl2br(e($missionText)) !!}</div>
+    </div>
+    @endif
+
+    @if(!empty($diagramBase64))
+    <div style="text-align: center; margin: 16px 0 20px 0; padding: 10px; border: 1px solid #e2e8f0; border-radius: 6px; background: #f8fafc;">
+        <div style="font-size: 8.5pt; font-weight: bold; color: #475569; text-transform: uppercase; margin-bottom: 8px;">Mappa Architetturale &amp; Flusso Dati</div>
+        <img src="{{ $diagramBase64 }}" alt="Architecture Diagram" style="max-width: 100%; height: auto;">
+    </div>
+    @endif
+
     <!-- TECHNICAL BODY / SECTIONS -->
     @if(!empty($sections) && is_array($sections))
         @foreach($sections as $section)

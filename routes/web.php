@@ -74,10 +74,125 @@ Route::get('/api/showcase/documents', function (Request $request) {
 Route::middleware(['auth'])->group(function () {
     
     // Vista principale della Dashboard
+    Route::get('/locale/{lang}', function (string $lang) {
+        if (in_array($lang, ['en', 'it'], true)) {
+            session(['gateway_locale' => $lang]);
+        }
+        return back();
+    })->name('locale.switch');
+
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard.index');
+    Route::get('/work-sessions', [\App\Domain\Gateway\Controllers\WorkSessionController::class, 'index'])->name('work-sessions.index');
+
+    // Pagina dedicata Geo-Analytics & IP Intelligence
+    Route::get('/analytics/geo', function (\Illuminate\Http\Request $request) {
+        $selectedSlug = trim((string)$request->query('slug', ''));
+        $selectedArea = trim((string)$request->query('area', ''));
+        $trafficFilter = in_array($request->query('traffic'), ['humans', 'all', 'bots'], true) ? $request->query('traffic') : 'humans';
+
+        $domains = \App\Domain\Gateway\Models\Domain::orderBy('name')->get(['id', 'name', 'slug']);
+
+        $macroBase = \Illuminate\Support\Facades\DB::table('gateway_clicks')->whereNotNull('continent');
+        if ($selectedSlug !== '') $macroBase->where('slug', $selectedSlug);
+        if ($trafficFilter === 'humans') $macroBase->where('is_bot', false);
+        elseif ($trafficFilter === 'bots') $macroBase->where('is_bot', true);
+
+        $macroRaw = (clone $macroBase)
+            ->select('continent', \Illuminate\Support\Facades\DB::raw('count(*) as cnt'), \Illuminate\Support\Facades\DB::raw('count(distinct visitor_hash) as uniq'))
+            ->groupBy('continent')
+            ->get()
+            ->keyBy('continent');
+
+        $macroTotal = max(1, (int)$macroRaw->sum('cnt'));
+        $areasDef = [
+            ['area' => 'Italia', 'label' => 'Italia (IT)', 'color' => 'text-emerald-400'],
+            ['area' => 'Europa', 'label' => 'Europa (UE/Extra)', 'color' => 'text-blue-400'],
+            ['area' => 'Stati Uniti', 'label' => 'Stati Uniti (US)', 'color' => 'text-indigo-400'],
+            ['area' => 'Cina', 'label' => 'Cina (CN)', 'color' => 'text-red-400'],
+            ['area' => 'Asia', 'label' => 'Asia (Altri)', 'color' => 'text-amber-400'],
+            ['area' => 'Altro', 'label' => 'Resto del Mondo', 'color' => 'text-purple-400'],
+        ];
+
+        $macroCards = [];
+        foreach ($areasDef as $ad) {
+            $cnt = (int)($macroRaw[$ad['area']]->cnt ?? 0);
+            $uniq = (int)($macroRaw[$ad['area']]->uniq ?? 0);
+            if ($ad['area'] === 'Altro') {
+                foreach (['Nord America', 'Sud America', 'Africa', 'Oceania'] as $extraArea) {
+                    $cnt += (int)($macroRaw[$extraArea]->cnt ?? 0);
+                    $uniq += (int)($macroRaw[$extraArea]->uniq ?? 0);
+                }
+            }
+            $macroCards[] = [
+                'area' => $ad['area'],
+                'label' => $ad['label'],
+                'color' => $ad['color'],
+                'count' => $cnt,
+                'uniques' => $uniq,
+                'pct' => round(($cnt / $macroTotal) * 100, 1),
+            ];
+        }
+
+        $filteredQuery = \Illuminate\Support\Facades\DB::table('gateway_clicks');
+        if ($selectedSlug !== '') $filteredQuery->where('slug', $selectedSlug);
+        if ($trafficFilter === 'humans') $filteredQuery->where('is_bot', false);
+        elseif ($trafficFilter === 'bots') $filteredQuery->where('is_bot', true);
+
+        if ($selectedArea !== '') {
+            if ($selectedArea === 'Altro') {
+                $filteredQuery->whereIn('continent', ['Altro', 'Nord America', 'Sud America', 'Africa', 'Oceania']);
+            } else {
+                $filteredQuery->where('continent', $selectedArea);
+            }
+        }
+
+        $totalFiltered = (clone $filteredQuery)->count();
+
+        $countries = (clone $filteredQuery)
+            ->select('country_code', 'country_name', 'continent', \Illuminate\Support\Facades\DB::raw('count(*) as total'))
+            ->groupBy('country_code', 'country_name', 'continent')
+            ->orderByDesc('total')
+            ->limit(50)
+            ->get();
+
+        $recentIps = (clone $filteredQuery)
+            ->orderByDesc('created_at')
+            ->limit(100)
+            ->get(['id', 'slug', 'ip_address', 'ip_hash', 'country_code', 'country_name', 'continent', 'isp', 'browser', 'os', 'is_bot', 'created_at']);
+
+        return view('analytics.geo', compact(
+            'domains', 'selectedSlug', 'selectedArea', 'trafficFilter',
+            'macroCards', 'countries', 'recentIps', 'totalFiltered'
+        ));
+    })->name('analytics.geo');
     
     // API Live Bare Metal (Polling asincrono del frontend)
-    Route::get('/api/metrics/live', [DashboardController::class, 'liveApi'])->name('api.metrics.live');
+    Route::post('/api/nodes/telemetry', function (\Illuminate\Http\Request $request) {
+    $expected = (string)env('NODE_TELEMETRY_TOKEN', '');
+    $provided = (string)$request->header('X-Node-Token', $request->input('token', ''));
+    if ($expected === '' || !hash_equals($expected, $provided)) {
+        return response()->json(['error' => 'Unauthorized'], 401);
+    }
+    $nodeId = preg_replace('/[^a-z0-9_]/', '', strtolower((string)$request->input('node_id', '')));
+    if (!in_array($nodeId, ['macbook_m1', 'rpi4_8gb', 'nas_storage'], true)) {
+        return response()->json(['error' => 'Invalid node_id'], 422);
+    }
+    $payload = [
+        'node_id' => $nodeId,
+        'online' => true,
+        'cpu_pct' => round((float)$request->input('cpu_pct', 0), 1),
+        'ram_used_gb' => round((float)$request->input('ram_used_gb', 0), 1),
+        'ram_total_gb' => round((float)$request->input('ram_total_gb', 0), 1),
+        'disk_pct' => round((float)$request->input('disk_pct', 0), 1),
+        'os' => substr((string)$request->input('os', 'N/D'), 0, 60),
+        'uptime' => substr((string)$request->input('uptime', 'N/D'), 0, 40),
+        'updated_at' => now()->timezone('Europe/Rome')->format('H:i:s'),
+    ];
+    \Illuminate\Support\Facades\Cache::put("gateway:node_telemetry:{$nodeId}", $payload, 60);
+    return response()->json(['status' => 'ok', 'node' => $nodeId]);
+})->name('api.nodes.telemetry');
+
+Route::get('/api/metrics/live', [DashboardController::class, 'liveApi'])->name('api.metrics.live');
     
     // Visualizzazione del Grafo di Graphify a tutto schermo nel browser
     Route::get('/dashboard/dev-graph', function () {
@@ -91,16 +206,17 @@ Route::middleware(['auth'])->group(function () {
 
     // Mappa Topologica Interattiva centrata su Observability Gateway -> Domini
     Route::get('/dashboard/architecture-graph', function () {
-        $domains = \App\Domain\Gateway\Models\Domain::withCount('clicks')->orderBy('name')->get();
+        $domains = \App\Domain\Gateway\Models\Domain::withCount(['clicks' => fn($q) => $q->where('is_bot', false)])->orderBy('name')->get();
 
         $todayCounts = \Illuminate\Support\Facades\DB::table('gateway_clicks')
+            ->where('is_bot', false)
             ->where('created_at', '>=', now()->startOfDay())
             ->select('slug', \Illuminate\Support\Facades\DB::raw('count(*) as cnt'))
             ->groupBy('slug')
             ->pluck('cnt', 'slug');
 
         $latestMetric = \Illuminate\Support\Facades\DB::table('host_metrics')->orderByDesc('id')->first();
-        $diskPct = $latestMetric ? round((float)$latestMetric->disk_usage_percentage, 1) : 0.0;
+        $dTot = @disk_total_space('/') ?: 0; $dFree = @disk_free_space('/') ?: 0; $diskPct = $dTot > 0 ? round((($dTot - $dFree) / $dTot) * 100, 1) : 0.0;
         $cpuPct = $latestMetric ? round((float)$latestMetric->cpu_usage_total, 1) : 0.0;
         $ramPct = ($latestMetric && (float)$latestMetric->ram_total > 0)
             ? round(((float)$latestMetric->ram_used / (float)$latestMetric->ram_total) * 100, 1)
@@ -160,12 +276,70 @@ Route::middleware(['auth'])->group(function () {
         ->name('logs.show');
 
     // Gestione Domini & Gateway (Lettura)
+        Route::get('/domains/create', function () {
+        $folders = [];
+        foreach (['/var/www', '/var/www/html'] as $base) {
+            if (is_dir($base)) {
+                foreach (scandir($base) as $item) {
+                    if (!str_starts_with($item, '.') && !in_array($item, ['html', 'backups'], true) && is_dir($base . '/' . $item)) {
+                        $folders[] = $base . '/' . $item;
+                    }
+                }
+            }
+        }
+        $folders = array_values(array_unique($folders)); sort($folders); return view('domains.create', ['folders' => $folders]);
+    })->name('domains.create');
+
     Route::get('/domains', [DomainController::class, 'index'])->name('domains.index');
     Route::get('/domains/{domain}', [DomainController::class, 'show'])->name('domains.show');
+
     Route::get('/domains/{domain}/edit', [DomainController::class, 'edit'])->name('domains.edit');
 
     // ROTTE PROTETTE DA ENSURE ADMIN ROLE (Mutazioni / Azioni amministrative / Viewer read-only block)
     Route::middleware([EnsureAdminRole::class])->group(function () {
+
+Route::post('/work-sessions', [\App\Domain\Gateway\Controllers\WorkSessionController::class, 'store'])->name('work-sessions.store');
+        Route::post('/work-sessions/ai-draft', [\App\Domain\Gateway\Controllers\WorkSessionController::class, 'aiDraft'])->name('work-sessions.ai-draft');
+        Route::post('/security/ban-ip', function (\Illuminate\Http\Request $request) {
+        $ip = trim((string) $request->input('ip', ''));
+        if (!filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
+            return response()->json(['error' => 'IP non valido o indirizzo di rete locale protetto.'], 422);
+        }
+        $out = $jail = in_array($request->input('jail'), ['sshd', 'apache-404-custom'], true) ? $request->input('jail') : 'apache-404-custom';
+        $out = shell_exec('sudo /usr/bin/fail2ban-client set ' . escapeshellarg($jail) . ' banip ' . escapeshellarg($ip) . ' 2>&1');
+        return response()->json(['status' => 'ok', 'message' => "IP {$ip} bannato su Fail2Ban (jail: {$jail}).", 'output' => trim((string) $out)]);
+    })->name('security.ban-ip');
+
+    Route::post('/domains/{domain}/inspect-log', function (\Illuminate\Http\Request $request, \App\Domain\Gateway\Models\Domain $domain) {
+        $line = trim((string) $request->input('line', ''));
+        $source = trim((string) $request->input('source', 'app'));
+        if ($line === '') return response()->json(['error' => 'Riga vuota'], 422);
+        $cacheKey = 'gateway:log_inspect:' . md5($domain->id . '|' . $source . '|' . $line);
+        if ($cached = \Illuminate\Support\Facades\Redis::get($cacheKey)) {
+            return response()->json(json_decode($cached, true));
+        }
+        $ollamaUrl = rtrim((string) config('services.ollama.url', 'http://192.168.178.186:11434'), '/');
+        $model = (string) config('services.ollama.model', 'qwen2.5-coder:3b');
+        $prompt = "Analizza questa riga di log ({$source}) del sito {$domain->name} e rispondi ESCLUSIVAMENTE con un JSON valido avente 3 chiavi stringa in italiano:\n- causa: cosa è successo\n- origine: chi o cosa l'ha provocato (es. bot/scanner, utente, bug PHP/Laravel)\n- soluzione: azione pratica per risolvere\n\nRiga:\n" . mb_substr($line, 0, 1200);
+        try {
+            $resp = \Illuminate\Support\Facades\Http::connectTimeout(3)->timeout(20)->post($ollamaUrl . '/api/generate', [
+                'model' => $model, 'prompt' => $prompt, 'stream' => false, 'format' => 'json',
+            ]);
+            if ($resp->successful()) {
+                $parsed = json_decode((string) $resp->json('response', '{}'), true);
+                if (is_array($parsed) && !empty($parsed['causa'])) {
+                    \Illuminate\Support\Facades\Redis::setex($cacheKey, 86400, json_encode($parsed));
+                    preg_match('/\b(?:\d{1,3}\.){3}\d{1,3}\b/', $line, $m); $parsed['detected_ip'] = $m[0] ?? null; return response()->json($parsed);
+                }
+            }
+        } catch (\Throwable $e) {}
+        $low = strtolower($line);
+        return response()->json([
+            'causa' => str_contains($low, '404') || str_contains($low, 'does not exist') ? 'Risorsa o pagina inesistente (HTTP 404).' : 'Evento registrato nei log del server/applicazione.',
+            'origine' => str_contains($low, 'wp-') || str_contains($low, '.env') || str_contains($low, 'bot') ? 'Scanner automatico o bot esterno.' : 'Richiesta client o processo interno (Mac M1 in standby, analisi euristica).',
+            'detected_ip' => (preg_match('/\b(?:\d{1,3}\.){3}\d{1,3}\b/', $line, $m) ? $m[0] : null), 'soluzione' => str_contains($low, '404') ? 'Nessuna azione richiesta se proviene da bot; verifica eventuali link interni.' : 'Controlla permessi cartella o file indicato nello stack trace.',
+        ]);
+    })->name('domains.inspect-log');
 
         // AI Log Analyst Run Route
         Route::post('/ai-analyst/run', function () {
@@ -206,6 +380,37 @@ Route::middleware(['auth'])->group(function () {
         Route::delete('/domains/{id}', [DomainController::class, 'destroy'])->name('domains.destroy');
         Route::post('/domains/{domain}/status', [DomainController::class, 'updateStatus'])->name('domains.update-status');
 
+        Route::post('/domains/{domain}/progetto-md', function (\Illuminate\Http\Request $request, \App\Domain\Gateway\Models\Domain $domain) {
+            $action = (string)$request->input('action', 'audit');
+            $path = \App\Domain\Gateway\Services\ProjectDocAuditor::resolveProjectPath($domain) . '/PROGETTO.md';
+            if ($action === 'save') {
+                @file_put_contents($path, (string)$request->input('progetto_content', ''));
+                return back()->with('success', 'File PROGETTO.md salvato su disco.');
+            }
+            $res = \App\Domain\Gateway\Services\ProjectDocAuditor::syncProgettoMd($domain, $action === 'regenerate');
+            $msg = $res['status'] === 'existing' ? 'PROGETTO.md già presente e caricato (non sovrascritto).' : 'PROGETTO.md generato da Audit (root *.md + .env + DB) & AI.';
+            return back()->with('success', $msg);
+        })->name('domains.progetto-md');
+
+        Route::post('/domains/{domain}/technical-manual', function (\App\Domain\Gateway\Models\Domain $domain) {
+            $res = \App\Domain\Gateway\Services\ProjectDocAuditor::generateTechnicalManual($domain);
+            return back()->with('success', 'Manuale Tecnico Sviluppatori (PDF + docs/TECHNICAL_MANUAL.md) generato con successo!')->with('tech_pdf_url', $res['pdf_url']);
+        })->name('domains.technical-manual');
+
+        Route::post('/domains/{domain}/save-git', function (\Illuminate\Http\Request $request, \App\Domain\Gateway\Models\Domain $domain) {
+            $remote = trim((string)$request->input('git_remote_url', ''));
+            $branch = trim((string)$request->input('git_branch', 'main')) ?: 'main';
+            $domain->update(['git_remote_url' => $remote !== '' ? $remote : null, 'git_branch' => $branch, 'auto_git_enabled' => $request->boolean('auto_git_enabled')]);
+            $fp = trim((string)$domain->folder_path);
+            $rp = is_dir($fp) ? $fp : (is_dir("/var/www/".ltrim($fp,"/")) ? "/var/www/".ltrim($fp,"/") : (is_dir("/var/www/html/".ltrim($fp,"/")) ? "/var/www/html/".ltrim($fp,"/") : null));
+            if ($rp && is_dir($rp."/.git") && $remote !== '') {
+                $gd = escapeshellarg($rp); $re = escapeshellarg($remote);
+                $ho = trim((string)shell_exec("cd {$gd} && git remote"));
+                @shell_exec(str_contains($ho, "origin") ? "cd {$gd} && git remote set-url origin {$re} 2>&1" : "cd {$gd} && git remote add origin {$re} 2>&1");
+            }
+            \Illuminate\Support\Facades\Cache::forget("domain:audit:{$domain->id}");
+            return back()->with('success', 'Configurazione GitHub salvata.');
+        })->name('domains.save-git');
         Route::post('/domains/{domain}/git-push', function (\App\Domain\Gateway\Models\Domain $domain) {
             $folderPath = trim((string)$domain->folder_path);
             $resolvedPath = null;
@@ -267,7 +472,18 @@ Route::middleware(['auth'])->group(function () {
         })->name('domains.git-push');
 
         // Generazione Documentazione Trilingue, PDF e AI files
-        Route::post('/domains/{domain}/generate-docs', function (\App\Domain\Gateway\Models\Domain $domain) {
+            Route::post('/domains/{domain}/save-mission', function (\Illuminate\Http\Request $request, \App\Domain\Gateway\Models\Domain $domain) {
+        $content = (string) $request->input('mission_content', '');
+        $folder = trim((string) $domain->folder_path);
+        $resolved = is_dir($folder) ? $folder : (is_dir('/var/www/' . ltrim($folder, '/')) ? '/var/www/' . ltrim($folder, '/') : (is_dir('/var/www/html/' . ltrim($folder, '/')) ? '/var/www/html/' . ltrim($folder, '/') : null));
+        if (!$resolved) {
+            return back()->with('error', 'Cartella progetto non trovata su disco.');
+        }
+        @file_put_contents($resolved . '/MISSION.md', $content);
+        return back()->with('status', 'File MISSION.md salvato nella root di ' . $domain->name . '!');
+    })->name('domains.save-mission');
+
+    Route::post('/domains/{domain}/generate-docs', function (\App\Domain\Gateway\Models\Domain $domain) {
             \App\Domain\Gateway\Services\ProjectDocumentationEngine::generateAll($domain);
             return back()->with('status', 'Documentazione IT/EN/ES, PDF e file AI generati.');
         })->name('domains.generate-docs');

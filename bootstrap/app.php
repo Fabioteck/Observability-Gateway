@@ -16,7 +16,8 @@ return Application::configure(basePath: dirname(__DIR__))
         __DIR__.'/../app/Domain/Gateway/Console/Commands',
     ])
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        $middleware->web(append: [\App\Http\Middleware\SetGatewayLocale::class]);
+        $middleware->validateCsrfTokens(except: ['api/nodes/telemetry']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

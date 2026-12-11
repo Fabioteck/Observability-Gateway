@@ -38,10 +38,8 @@ final class CheckSystemAlertsCommand extends Command
         $free = @disk_free_space('/') ?: 0;
         if ($tot > 0) {
             $usedPct = round((($tot - $free) / $tot) * 100, 1);
-            if ($usedPct >= 92.0) {
+            if ($usedPct >= 90.0) {
                 $alerts[] = ['level' => 'critical', 'type' => 'DISCO', 'msg' => "Spazio disco critico: {$usedPct}% occupato!"];
-            } elseif ($usedPct >= 85.0) {
-                $alerts[] = ['level' => 'warning', 'type' => 'DISCO', 'msg' => "Spazio disco elevato: {$usedPct}% occupato."];
             }
         }
 

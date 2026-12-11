@@ -58,34 +58,26 @@ class RecordGatewayClick implements ShouldQueue
             $browser = 'Bot';
         }
 
-        // GeoIP Offline (Local / Italy / Ext)
-        $isLocal = in_array($ip, ['127.0.0.1', '::1']) || str_starts_with($ip, '192.168.') || str_starts_with($ip, '10.');
-        if ($isLocal) {
-            $countryCode = 'LOCAL';
-            $isItaly = true;
-        } else {
-            $isItLang = str_contains(strtolower($acceptLang), 'it');
-            if ($isItLang) {
-                $countryCode = 'IT';
-                $isItaly = true;
-            } else {
-                $countryCode = 'EXT';
-                $isItaly = false;
-            }
-        }
+        $geo = \App\Domain\Gateway\Support\GeoIpResolver::resolveOne($ip);
+        $isBot = \App\Domain\Gateway\Support\BotDetector::isBot($ua, $this->payload['destination_url'] ?? null, null) || !empty($geo['is_datacenter']);
 
         // Insert into PostgreSQL
         DB::table('gateway_clicks')->insert([
             'slug' => $slug,
             'ip_hash' => $ipHash,
+            'ip_address' => $ip,
             'ua_hash' => $uaHash,
             'referer' => $this->payload['referer'] ?? null,
             'destination_url' => $this->payload['destination_url'],
-            'country_code' => $countryCode,
-            'is_italy' => $isItaly,
+            'country_code' => $geo['country_code'],
+            'country_name' => $geo['country_name'],
+            'continent' => $geo['continent'],
+            'isp' => $geo['isp'],
+            'is_italy' => $geo['is_italy'],
             'os' => $os,
             'browser' => $browser,
             'visitor_hash' => $visitorHash,
+            'is_bot' => $isBot,
             'created_at' => now(),
         ]);
 

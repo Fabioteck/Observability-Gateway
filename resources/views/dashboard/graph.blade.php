@@ -16,7 +16,7 @@
         .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; }
         .main { flex: 1; display: flex; overflow: hidden; }
         .canvas-wrap { flex: 1; background: radial-gradient(circle at center, #111827 0%, #030712 85%); display: flex; align-items: center; justify-content: center; }
-        svg { width: 100%; height: 100%; max-height: 640px; }
+        svg { width: 100%; height: 100%; max-height: 740px; }
         .node-grp { cursor: pointer; transition: transform 0.2s ease; }
         .node-grp:hover { filter: brightness(1.2); }
         .sidebar { width: 320px; background: #0b0f19; border-left: 1px solid #374151; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; overflow-y: auto; }
@@ -45,7 +45,7 @@
     </div>
     <div class="main">
         <div class="canvas-wrap">
-            <svg id="ecoSvg" viewBox="0 0 1000 650" preserveAspectRatio="xMidYMid meet"></svg>
+            <svg id="ecoSvg" viewBox="0 0 1360 760" preserveAspectRatio="xMidYMid meet"></svg>
         </div>
         <aside class="sidebar">
             <div>
@@ -98,167 +98,121 @@
             return { stroke: '#64748B', fill: '#1f2937', badge: '#9ca3af', label: 'DISATTIVATO' };
         }
 
-        // --- 3 MAIN HUBS ---
-        // Hub 1: RPi4-4GB (Gateway & Edge) at Top Center
-        const h1x = 500, h1y = 150;
-        // Hub 2: MacBook-M1 (AI Compute) at Bottom-Left
-        const h2x = 280, h2y = 480;
-        // Hub 3: RPi4-8GB (Core ERP & DB) at Bottom-Right
-        const h3x = 720, h3y = 480;
+                const h1x = 680, h1y = 255;
+        const h2x = 200, h2y = 530;
+        const h3x = 620, h3y = 530;
+        const h4x = 1100, h4y = 530;
 
-        // --- TRIANGULATION BACKBONE (Dorsal Lines) ---
-        const backbone1 = el('line', { x1: h1x, y1: h1y, x2: h2x, y2: h2y, stroke: '#6366f1', 'stroke-width': '2.5', class: 'dash-line', 'stroke-opacity': '0.7' });
-        const backbone2 = el('line', { x1: h1x, y1: h1y, x2: h3x, y2: h3y, stroke: '#6366f1', 'stroke-width': '2.5', class: 'dash-line', 'stroke-opacity': '0.7' });
-        const backbone3 = el('line', { x1: h2x, y1: h2y, x2: h3x, y2: h3y, stroke: '#818cf8', 'stroke-width': '2', class: 'dash-line', 'stroke-opacity': '0.5' });
-        svg.appendChild(backbone1);
-        svg.appendChild(backbone2);
-        svg.appendChild(backbone3);
-
-        // --- HUB 2 LEAF NODES (MacBook-M1 AI) ---
-        const mbStatus = externalNodes.macbook_m1 || 'standby';
-        const mbOnline = mbStatus === 'online';
-        const mbColor = mbOnline ? { stroke: '#10b981', fill: '#064e3b', badge: '#34d399', text: 'ONLINE' } : { stroke: '#64748b', fill: '#1f2937', badge: '#9ca3af', text: 'STANDBY' };
-
-        // Leaf nodes for Hub 2
-        const m1Leafs = [
-            { name: 'qwen2.5-coder:3b', role: 'LLM Code Assistant (Ollama)' },
-            { name: 'nomic-embed-text', role: 'Vector Embedding Engine' }
-        ];
-        m1Leafs.forEach((lf, idx) => {
-            const lx = h2x - 110 + (idx * 110);
-            const ly = h2y + 105;
-            svg.appendChild(el('line', { x1: h2x, y1: h2y + 32, x2: lx, y2: ly - 22, stroke: mbColor.stroke, 'stroke-width': '1.5', 'stroke-opacity': '0.6' }));
-            const lg = el('g', { class: 'node-grp' });
-            lg.appendChild(el('rect', { x: lx - 52, y: ly - 22, width: 104, height: 44, rx: 6, fill: '#0f172a', stroke: mbColor.stroke, 'stroke-width': '1.5' }));
-            const lgt1 = el('text', { x: lx, y: ly - 4, 'text-anchor': 'middle', fill: '#f3f4f6', 'font-size': '10', 'font-weight': '700' });
-            lgt1.textContent = lf.name.length > 15 ? lf.name.slice(0, 14) + '…' : lf.name;
-            lg.appendChild(lgt1);
-            const lgt2 = el('text', { x: lx, y: ly + 11, 'text-anchor': 'middle', fill: mbColor.badge, 'font-size': '9', 'font-family': 'monospace' });
-            lgt2.textContent = mbOnline ? 'READY' : 'OFF';
-            lg.appendChild(lgt2);
-            lg.addEventListener('click', () => {
-                document.getElementById('inspector').innerHTML = `<div style="font-weight:800;color:#60a5fa;font-size:14px">${lf.name}</div><div style="color:${mbColor.badge};font-weight:700;font-size:11px;margin-top:2px">Stato: ${mbColor.text}</div><p style="color:#9ca3af;margin-top:6px;font-size:11px">${lf.role}</p><div style="margin-top:10px;padding-top:8px;border-top:1px solid #374151;font-size:11px"><span style="color:#9ca3af">Parent Hub:</span> <strong>MacBook-M1 (AI Compute)</strong></div>`;
-            });
-            svg.appendChild(lg);
+        [
+            [h1x, h1y, h2x, h2y, "#6366f1", "2.5", "0.7"],
+            [h1x, h1y, h3x, h3y, "#6366f1", "2.5", "0.7"],
+            [h1x, h1y, h4x, h4y, "#6366f1", "2", "0.55"],
+            [h2x, h2y, h3x, h3y, "#818cf8", "1.8", "0.45"],
+            [h3x, h3y, h4x, h4y, "#818cf8", "1.8", "0.45"]
+        ].forEach(([x1, y1, x2, y2, col, sw, op]) => {
+            svg.appendChild(el("line", { x1, y1, x2, y2, stroke: col, "stroke-width": sw, class: "dash-line", "stroke-opacity": op }));
         });
 
-        // --- HUB 3 LEAF NODES (RPi4-8GB ERP) ---
-        const rpStatus = externalNodes.rpi4_8gb || 'standby';
-        const rpOnline = rpStatus === 'online';
-        const rpColor = rpOnline ? { stroke: '#10b981', fill: '#064e3b', badge: '#34d399', text: 'ONLINE' } : { stroke: '#64748b', fill: '#1f2937', badge: '#9ca3af', text: 'STANDBY' };
-
-        const rpLeafs = [
-            { name: 'Aureus ERP', role: 'Enterprise Management System' },
-            { name: 'LeadScout AI', role: 'Lead Generation & CRM Bot' },
-            { name: 'PostgreSQL + pgvector', role: 'Vector DB & Storage' }
-        ];
-        rpLeafs.forEach((lf, idx) => {
-            const lx = h3x - 120 + (idx * 120);
-            const ly = h3y + 105;
-            svg.appendChild(el('line', { x1: h3x, y1: h3y + 32, x2: lx, y2: ly - 22, stroke: rpColor.stroke, 'stroke-width': '1.5', 'stroke-opacity': '0.6' }));
-            const lg = el('g', { class: 'node-grp' });
-            lg.appendChild(el('rect', { x: lx - 56, y: ly - 22, width: 112, height: 44, rx: 6, fill: '#0f172a', stroke: rpColor.stroke, 'stroke-width': '1.5' }));
-            const lgt1 = el('text', { x: lx, y: ly - 4, 'text-anchor': 'middle', fill: '#f3f4f6', 'font-size': '10', 'font-weight': '700' });
-            lgt1.textContent = lf.name.length > 16 ? lf.name.slice(0, 15) + '…' : lf.name;
-            lg.appendChild(lgt1);
-            const lgt2 = el('text', { x: lx, y: ly + 11, 'text-anchor': 'middle', fill: rpColor.badge, 'font-size': '9', 'font-family': 'monospace' });
-            lgt2.textContent = rpOnline ? 'ACTIVE' : 'STANDBY';
-            lg.appendChild(lgt2);
-            lg.addEventListener('click', () => {
-                document.getElementById('inspector').innerHTML = `<div style="font-weight:800;color:#60a5fa;font-size:14px">${lf.name}</div><div style="color:${rpColor.badge};font-weight:700;font-size:11px;margin-top:2px">Stato: ${rpColor.text}</div><p style="color:#9ca3af;margin-top:6px;font-size:11px">${lf.role}</p><div style="margin-top:10px;padding-top:8px;border-top:1px solid #374151;font-size:11px"><span style="color:#9ca3af">Parent Hub:</span> <strong>RPi4-8GB (Core ERP & DB)</strong></div>`;
+        function renderLeafGroup(parentX, parentY, leafs, colorObj, hubTitle, spacing = 128) {
+            const startX = parentX - ((leafs.length - 1) * spacing) / 2;
+            leafs.forEach((lf, idx) => {
+                const lx = startX + (idx * spacing);
+                const ly = parentY + 115;
+                svg.appendChild(el("line", { x1: parentX, y1: parentY + 32, x2: lx, y2: ly - 22, stroke: colorObj.stroke, "stroke-width": "1.5", "stroke-opacity": "0.6" }));
+                const lg = el("g", { class: "node-grp" });
+                lg.appendChild(el("rect", { x: lx - 58, y: ly - 22, width: 116, height: 44, rx: 7, fill: "#0f172a", stroke: colorObj.stroke, "stroke-width": "1.5" }));
+                const t1 = el("text", { x: lx, y: ly - 4, "text-anchor": "middle", fill: "#f3f4f6", "font-size": "10", "font-weight": "700" });
+                t1.textContent = lf.name.length > 17 ? lf.name.slice(0, 16) + "…" : lf.name;
+                lg.appendChild(t1);
+                const t2 = el("text", { x: lx, y: ly + 11, "text-anchor": "middle", fill: colorObj.badge, "font-size": "9", "font-family": "monospace" });
+                t2.textContent = lf.sub || colorObj.text;
+                lg.appendChild(t2);
+                lg.addEventListener("click", () => {
+                    document.getElementById("inspector").innerHTML = `<div style="font-weight:800;color:#60a5fa;font-size:14px">${lf.name}</div><div style="color:${colorObj.badge};font-weight:700;font-size:11px;margin-top:2px">Stato: ${colorObj.text}</div><p style="color:#9ca3af;margin-top:6px;font-size:11px">${lf.role}</p><div style="margin-top:10px;padding-top:8px;border-top:1px solid #374151;font-size:11px"><span style="color:#9ca3af">Parent Hub:</span> <strong>${hubTitle}</strong></div>`;
+                });
+                svg.appendChild(lg);
             });
-            svg.appendChild(lg);
-        });
-
-        // --- RENDER HUB 2 (MacBook-M1) ---
-        const h2G = el('g', { class: 'node-grp' });
-        h2G.appendChild(el('rect', { x: h2x - 90, y: h2y - 32, width: 180, height: 64, rx: 12, fill: mbColor.fill, stroke: mbColor.stroke, 'stroke-width': '2.5' }));
-        const h2t1 = el('text', { x: h2x, y: h2y - 10, 'text-anchor': 'middle', fill: '#ffffff', 'font-size': '12', 'font-weight': '800' });
-        h2t1.textContent = 'MacBook-M1 (AI)';
-        h2G.appendChild(h2t1);
-        const h2t2 = el('text', { x: h2x, y: h2y + 7, 'text-anchor': 'middle', fill: mbColor.badge, 'font-size': '10', 'font-family': 'monospace', 'font-weight': '700' });
-        h2t2.textContent = `STATUS: ${mbColor.text}`;
-        h2G.appendChild(h2t2);
-        const h2t3 = el('text', { x: h2x, y: h2y + 22, 'text-anchor': 'middle', fill: '#94a3b8', 'font-size': '9' });
-        h2t3.textContent = 'Ollama AI Compute Cluster';
-        h2G.appendChild(h2t3);
-        h2G.addEventListener('click', selectHub2);
-        svg.appendChild(h2G);
-
-        function selectHub2() {
-            document.querySelectorAll('.dom-btn').forEach(b => b.classList.remove('active'));
-            document.getElementById('inspector').innerHTML = `<div style="font-weight:800;color:#60a5fa;font-size:14px">MacBook-M1 (AI Compute)</div><div style="color:${mbColor.badge};font-weight:700;font-size:11px;margin-top:2px">Stato: ${mbColor.text}</div><p style="color:#9ca3af;margin-top:6px;font-size:11px">Nodo esterno dedicato all'inferenza LLM e generazione vettoriale (Ollama).</p><div style="margin-top:10px;padding-top:8px;border-top:1px solid #374151;font-size:11px;line-height:1.7"><div style="display:flex;justify-content:space-between"><span style="color:#9ca3af">Modelli attivi:</span><strong>qwen2.5-coder, nomic-embed</strong></div><div style="display:flex;justify-content:space-between"><span style="color:#9ca3af">Protocollo:</span><strong style="font-family:monospace">HTTP / JSON API</strong></div></div>`;
         }
 
-        // --- RENDER HUB 3 (RPi4-8GB) ---
-        const h3G = el('g', { class: 'node-grp' });
-        h3G.appendChild(el('rect', { x: h3x - 90, y: h3y - 32, width: 180, height: 64, rx: 12, fill: rpColor.fill, stroke: rpColor.stroke, 'stroke-width': '2.5' }));
-        const h3t1 = el('text', { x: h3x, y: h3y - 10, 'text-anchor': 'middle', fill: '#ffffff', 'font-size': '12', 'font-weight': '800' });
-        h3t1.textContent = 'RPi4-8GB (ERP)';
-        h3G.appendChild(h3t1);
-        const h3t2 = el('text', { x: h3x, y: h3y + 7, 'text-anchor': 'middle', fill: rpColor.badge, 'font-size': '10', 'font-family': 'monospace', 'font-weight': '700' });
-        h3t2.textContent = `STATUS: ${rpColor.text}`;
-        h3G.appendChild(h3t2);
-        const h3t3 = el('text', { x: h3x, y: h3y + 22, 'text-anchor': 'middle', fill: '#94a3b8', 'font-size': '9' });
-        h3t3.textContent = 'Core ERP & PostgreSQL DB';
-        h3G.appendChild(h3t3);
-        h3G.addEventListener('click', selectHub3);
-        svg.appendChild(h3G);
+        const mbOnline = (externalNodes.macbook_m1 || "standby") === "online";
+        const mbColor = mbOnline ? { stroke: "#10b981", fill: "#064e3b", badge: "#34d399", text: "ONLINE" } : { stroke: "#64748b", fill: "#1f2937", badge: "#9ca3af", text: "STANDBY" };
+        renderLeafGroup(h2x, h2y, [
+            { name: "qwen2.5-coder:3b", role: "LLM Code & Log Analyst (Ollama)", sub: mbOnline ? "READY" : "OFF" },
+            { name: "nomic-embed-text", role: "Vector Embedding Engine", sub: mbOnline ? "READY" : "OFF" }
+        ], mbColor, "MacBook-M1 (AI Compute)", 135);
 
-        function selectHub3() {
-            document.querySelectorAll('.dom-btn').forEach(b => b.classList.remove('active'));
-            document.getElementById('inspector').innerHTML = `<div style="font-weight:800;color:#60a5fa;font-size:14px">RPi4-8GB (Core ERP & DB)</div><div style="color:${rpColor.badge};font-weight:700;font-size:11px;margin-top:2px">Stato: ${rpColor.text}</div><p style="color:#9ca3af;margin-top:6px;font-size:11px">Nodo server secondario per la gestione gestionale Aureus ERP e database persistente.</p><div style="margin-top:10px;padding-top:8px;border-top:1px solid #374151;font-size:11px;line-height:1.7"><div style="display:flex;justify-content:space-between"><span style="color:#9ca3af">Servizi:</span><strong>Aureus, LeadScout, Postgres</strong></div><div style="display:flex;justify-content:space-between"><span style="color:#9ca3af">Rete:</span><strong style="font-family:monospace">LAN / mDNS</strong></div></div>`;
+        const rpOnline = (externalNodes.rpi4_8gb || "standby") === "online";
+        const rpColor = rpOnline ? { stroke: "#10b981", fill: "#064e3b", badge: "#34d399", text: "ONLINE" } : { stroke: "#64748b", fill: "#1f2937", badge: "#9ca3af", text: "STANDBY" };
+        renderLeafGroup(h3x, h3y, [
+            { name: "Aureus ERP", role: "Enterprise Management System", sub: rpOnline ? "ACTIVE" : "STANDBY" },
+            { name: "LeadScout AI", role: "Prospezione Ristoranti & CRM", sub: rpOnline ? "ACTIVE" : "STANDBY" },
+            { name: "PostgreSQL+pgvec", role: "Vector DB & Storage", sub: rpOnline ? "ACTIVE" : "STANDBY" }
+        ], rpColor, "RPi4-8GB (Core ERP & DB)", 132);
+
+        const nasOnline = (externalNodes.nas_storage || "standby") === "online";
+        const nasColor = nasOnline ? { stroke: "#10b981", fill: "#064e3b", badge: "#34d399", text: "ONLINE" } : { stroke: "#64748b", fill: "#1f2937", badge: "#9ca3af", text: "STANDBY" };
+        renderLeafGroup(h4x, h4y, [
+            { name: "ZFS / RAID Vault", role: "Storage 4x1TB Ridondato", sub: nasOnline ? "MOUNTED" : "STANDBY" },
+            { name: "Git Bare Repos", role: "Mirror Repository Ecosistema", sub: nasOnline ? "READY" : "STANDBY" },
+            { name: "Archivio Dossier", role: "Backup Notturni & PDF", sub: nasOnline ? "READY" : "STANDBY" }
+        ], nasColor, "NAS-Storage (Vault 192.168.178.200)", 132);
+
+        function drawSubHub(hx, hy, title, subtitle, colorObj, desc) {
+            const g = el("g", { class: "node-grp" });
+            g.appendChild(el("rect", { x: hx - 95, y: hy - 32, width: 190, height: 64, rx: 12, fill: colorObj.fill, stroke: colorObj.stroke, "stroke-width": "2.5" }));
+            const t1 = el("text", { x: hx, y: hy - 10, "text-anchor": "middle", fill: "#ffffff", "font-size": "12", "font-weight": "800" });
+            t1.textContent = title; g.appendChild(t1);
+            const t2 = el("text", { x: hx, y: hy + 7, "text-anchor": "middle", fill: colorObj.badge, "font-size": "10", "font-family": "monospace", "font-weight": "700" });
+            t2.textContent = `STATUS: ${colorObj.text}`; g.appendChild(t2);
+            const t3 = el("text", { x: hx, y: hy + 22, "text-anchor": "middle", fill: "#94a3b8", "font-size": "9" });
+            t3.textContent = subtitle; g.appendChild(t3);
+            g.addEventListener("click", () => {
+                document.querySelectorAll(".dom-btn").forEach(b => b.classList.remove("active"));
+                document.getElementById("inspector").innerHTML = `<div style="font-weight:800;color:#60a5fa;font-size:14px">${title}</div><div style="color:${colorObj.badge};font-weight:700;font-size:11px;margin-top:2px">Stato: ${colorObj.text}</div><p style="color:#9ca3af;margin-top:6px;font-size:11px">${desc}</p>`;
+            });
+            svg.appendChild(g);
         }
 
-        // --- RENDER HUB 1 (RPi4-4GB Gateway & Edge) & DOMAINS ---
-        const h1G = el('g', { class: 'node-grp' });
-        h1G.appendChild(el('rect', { x: h1x - 110, y: h1y - 36, width: 220, height: 72, rx: 14, fill: '#1d4ed8', stroke: '#93c5fd', 'stroke-width': '3' }));
-        const h1t1 = el('text', { x: h1x, y: h1y - 12, 'text-anchor': 'middle', fill: '#ffffff', 'font-size': '13', 'font-weight': '800' });
-        h1t1.textContent = 'RPi4-4GB (Gateway & Edge)';
-        h1G.appendChild(h1t1);
-        const h1t2 = el('text', { x: h1x, y: h1y + 6, 'text-anchor': 'middle', fill: '#dbeafe', 'font-size': '10', 'font-family': 'monospace' });
-        h1t2.textContent = `${domains.length} Domini • ${totalClicks} Visite`;
-        h1G.appendChild(h1t2);
-        const h1t3 = el('text', { x: h1x, y: h1y + 22, 'text-anchor': 'middle', fill: '#93c5fd', 'font-size': '10', 'font-family': 'monospace' });
-        h1t3.textContent = `CPU ${hostStats.cpu}% • RAM ${hostStats.ram}% • Disk ${hostStats.disk}%`;
-        h1G.appendChild(h1t3);
-        h1G.addEventListener('click', selectHub1);
+        drawSubHub(h2x, h2y, "MacBook-M1 (AI)", "Ollama AI Compute Worker", mbColor, "Nodo inferenza LLM e analisi log (Ollama 192.168.178.186).");
+        drawSubHub(h3x, h3y, "RPi4-8GB (ERP)", "Core ERP & Vector DB", rpColor, "Nodo secondario per Aureus ERP, LeadScout AI e PostgreSQL (192.168.178.101).");
+        drawSubHub(h4x, h4y, "NAS-Storage (Vault)", "Cold Storage & Git Bare", nasColor, "Server storage 11TB ZFS/RAID per backup e repo Git bare (192.168.178.200).");
+
+        const h1G = el("g", { class: "node-grp" });
+        h1G.appendChild(el("rect", { x: h1x - 120, y: h1y - 36, width: 240, height: 72, rx: 14, fill: "#1d4ed8", stroke: "#93c5fd", "stroke-width": "3" }));
+        const h1t1 = el("text", { x: h1x, y: h1y - 12, "text-anchor": "middle", fill: "#ffffff", "font-size": "13", "font-weight": "800" });
+        h1t1.textContent = "RPi4-4GB (Gateway & Edge)"; h1G.appendChild(h1t1);
+        const h1t2 = el("text", { x: h1x, y: h1y + 6, "text-anchor": "middle", fill: "#dbeafe", "font-size": "10", "font-family": "monospace" });
+        h1t2.textContent = `${domains.length} Domini • ${totalClicks} Visite Umane`; h1G.appendChild(h1t2);
+        const h1t3 = el("text", { x: h1x, y: h1y + 22, "text-anchor": "middle", fill: "#93c5fd", "font-size": "10", "font-family": "monospace" });
+        h1t3.textContent = `CPU ${hostStats.cpu}% • RAM ${hostStats.ram}% • Disk ${hostStats.disk}%`; h1G.appendChild(h1t3);
+        function selectHub1() {
+            document.querySelectorAll(".dom-btn").forEach(b => b.classList.remove("active"));
+            document.getElementById("inspector").innerHTML = `<div style="font-weight:800;color:#60a5fa;font-size:14px">RPi4-4GB (Gateway & Edge)</div><p style="color:#9ca3af;margin-top:4px;font-size:11px">Nucleo centrale di routing, fail2ban e telemetria.</p><div style="margin-top:10px;padding-top:8px;border-top:1px solid #374151;font-size:11px;line-height:1.8"><div style="display:flex;justify-content:space-between"><span>Domini:</span><strong>${domains.length}</strong></div><div style="display:flex;justify-content:space-between"><span>Visite umane:</span><strong style="color:#34d399">${totalClicks}</strong></div><div style="display:flex;justify-content:space-between"><span>Oggi:</span><strong style="color:#60a5fa">${todayTotalClicks}</strong></div><div style="display:flex;justify-content:space-between"><span>CPU/RAM/Disk:</span><strong>${hostStats.cpu}%/${hostStats.ram}%/${hostStats.disk}%</strong></div></div>`;
+        }
+        h1G.addEventListener("click", selectHub1);
         svg.appendChild(h1G);
 
-        function selectHub1() {
-            document.querySelectorAll('.dom-btn').forEach(b => b.classList.remove('active'));
-            document.getElementById('inspector').innerHTML = `<div style="font-weight:800;color:#60a5fa;font-size:14px">RPi4-4GB (Gateway & Edge)</div><p style="color:#9ca3af;margin-top:4px;font-size:11px">Nucleo centrale di routing, fail2ban, telemetria e sincronizzazione Apache.</p><div style="margin-top:10px;padding-top:8px;border-top:1px solid #374151;font-size:11px;line-height:1.8"><div style="display:flex;justify-content:space-between"><span style="color:#9ca3af">Domini collegati:</span><strong>${domains.length}</strong></div><div style="display:flex;justify-content:space-between"><span style="color:#9ca3af">Visite totali:</span><strong style="color:#34d399">${totalClicks}</strong></div><div style="display:flex;justify-content:space-between"><span style="color:#9ca3af">Visite oggi:</span><strong style="color:#60a5fa">${todayTotalClicks}</strong></div><div style="display:flex;justify-content:space-between"><span style="color:#9ca3af">CPU / RAM / Disco:</span><strong style="font-family:monospace">${hostStats.cpu}% / ${hostStats.ram}% / ${hostStats.disk}%</strong></div></div>`;
-        }
-
-        // Render Domains in an upper/outer arc spreading from Hub 1
-        const domRadiusX = 380;
-        const domRadiusY = 110;
         domains.forEach((d, idx) => {
-            // Spread domains across angle from -Math.PI to 0 (top semicircle above Hub 1)
             const totalD = Math.max(1, domains.length);
-            const angle = -Math.PI + (Math.PI * idx / (totalD - 1 || 1));
-            const nx = h1x + domRadiusX * Math.cos(angle);
-            const ny = h1y - 30 + domRadiusY * Math.sin(angle);
+            const angle = -Math.PI * 0.96 + (Math.PI * 0.92 * idx / (totalD - 1 || 1));
+            const isOuter = (idx % 2 === 0);
+            const rx = isOuter ? 570 : 420;
+            const ry = isOuter ? 205 : 115;
+            const nx = h1x + rx * Math.cos(angle);
+            const ny = h1y - 18 + ry * Math.sin(angle);
             const c = statusColors(d.status);
-
-            // Line from Hub 1 to domain
-            svg.appendChild(el('line', { x1: h1x, y1: h1y - 20, x2: nx, y2: ny, stroke: c.stroke, 'stroke-width': d.clicks > 0 ? '2' : '1.2', 'stroke-opacity': '0.7' }));
-
-            const g = el('g', { class: 'node-grp' });
-            g.appendChild(el('rect', { x: nx - 85, y: ny - 22, width: 170, height: 44, rx: 8, fill: c.fill, stroke: c.stroke, 'stroke-width': '1.8' }));
-
-            const t1 = el('text', { x: nx, y: ny - 5, 'text-anchor': 'middle', fill: '#f9fafb', 'font-size': '11', 'font-weight': '700' });
-            t1.textContent = d.name.length > 18 ? d.name.slice(0, 17) + '…' : d.name;
-            g.appendChild(t1);
-
-            const t2 = el('text', { x: nx, y: ny + 11, 'text-anchor': 'middle', fill: '#93c5fd', 'font-size': '9', 'font-family': 'monospace' });
-            t2.textContent = `/t/${d.slug} • ${d.clicks}`;
-            g.appendChild(t2);
-
-            g.addEventListener('click', () => selectDomainById(d.id));
-            g.addEventListener('dblclick', () => { window.top.location.href = d.show_url; });
+            svg.appendChild(el("line", { x1: h1x, y1: h1y - 20, x2: nx, y2: ny, stroke: c.stroke, "stroke-width": d.clicks > 0 ? "2" : "1.2", "stroke-opacity": "0.6" }));
+            const g = el("g", { class: "node-grp" });
+            g.appendChild(el("rect", { x: nx - 78, y: ny - 19, width: 156, height: 38, rx: 8, fill: c.fill, stroke: c.stroke, "stroke-width": "1.8" }));
+            const t1 = el("text", { x: nx, y: ny - 3, "text-anchor": "middle", fill: "#f9fafb", "font-size": "10.5", "font-weight": "700" });
+            t1.textContent = d.name.length > 18 ? d.name.slice(0, 17) + "…" : d.name; g.appendChild(t1);
+            const t2 = el("text", { x: nx, y: ny + 11, "text-anchor": "middle", fill: "#93c5fd", "font-size": "8.5", "font-family": "monospace" });
+            t2.textContent = `/t/${d.slug} • ${d.clicks}`; g.appendChild(t2);
+            g.addEventListener("click", () => selectDomainById(d.id));
+            g.addEventListener("dblclick", () => { window.top.location.href = d.show_url; });
             svg.appendChild(g);
         });
+
 
         function selectDomainById(id) {
             const d = domains.find(x => x.id === id);

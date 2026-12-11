@@ -26,7 +26,8 @@ class DomainController extends Controller
             DB::raw("sum(case when is_bot = false and created_at >= current_date then 1 else 0 end) as human_today_clicks"),
             DB::raw("sum(case when is_bot = true then 1 else 0 end) as bot_clicks"),
             DB::raw('count(distinct case when is_bot = false then visitor_hash end) as unique_visitors'),
-            DB::raw("sum(case when is_bot = false and is_italy = true then 1 else 0 end) as italy_count")
+            DB::raw("sum(case when is_bot = false and continent is not null then 1 else 0 end) as geo_known_count"),
+            DB::raw("sum(case when is_bot = false and continent is not null and is_italy = true then 1 else 0 end) as italy_count")
         )
         ->groupBy('slug')
         ->get()
@@ -60,7 +61,8 @@ class DomainController extends Controller
             $domain->today_clicks = $domain->human_today_clicks;
             $domain->unique_visitors = $stats ? (int)$stats->unique_visitors : 0;
             $domain->italy_count = $italy;
-            $domain->it_percentage = $humanClicks > 0 ? round(($italy / $humanClicks) * 100, 1) : 0.0;
+            $geoKnown = $stats ? (int)$stats->geo_known_count : 0;
+            $domain->it_percentage = $geoKnown > 0 ? round(($italy / $geoKnown) * 100, 1) : 0.0;
             
             $bList = $topBrowsers->get($domain->slug);
             $domain->top_browser = ($bList && $bList->isNotEmpty()) ? $bList->first()->browser : 'N/D';

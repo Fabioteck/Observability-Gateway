@@ -54,21 +54,22 @@ final class DashboardController extends Controller
                     ->where('is_bot', true)
                     ->count();
 
+                $botToday = DB::table('gateway_clicks')
+                    ->where('slug', $slug)
+                    ->where('is_bot', true)
+                    ->whereDate('created_at', today())
+                    ->count();
+
                 $uniques = DB::table('gateway_clicks')
                     ->where('slug', $slug)
                     ->where('is_bot', false)
                     ->distinct('visitor_hash')
                     ->count('visitor_hash');
 
-                $italyCount = DB::table('gateway_clicks')
-                    ->where('slug', $slug)
-                    ->where('is_bot', false)
-                    ->where('is_italy', true)
-                    ->count();
-
-                $foreignCount = max(0, $humanClicks - $italyCount);
-
-                $itPercentage = $humanClicks > 0 ? round(($italyCount / $humanClicks) * 100, 1) : 0.0;
+                $geoKnown = DB::table('gateway_clicks')->where('slug', $slug)->where('is_bot', false)->whereNotNull('continent')->count();
+                $italyCount = DB::table('gateway_clicks')->where('slug', $slug)->where('is_bot', false)->whereNotNull('continent')->where('is_italy', true)->count();
+                $foreignCount = max(0, $geoKnown - $italyCount);
+                $itPercentage = $geoKnown > 0 ? round(($italyCount / $geoKnown) * 100, 1) : 0.0;
 
                 $topBrowser = DB::table('gateway_clicks')
                     ->where('slug', $slug)
@@ -153,6 +154,7 @@ final class DashboardController extends Controller
                     'human_today' => $humanToday,
                     'human_today_clicks' => $humanToday,
                     'bot_clicks' => $botClicks,
+                    'bot_today' => $botToday,
                     'bot_visits' => $botClicks,
                     'today_clicks' => $humanToday,
                     'unique_visitors' => $uniques,
@@ -220,12 +222,20 @@ final class DashboardController extends Controller
         $systemLogs = \Illuminate\Support\Facades\Cache::remember('gateway:dashboard:system_logs', 30, function () {
             return [
                 'apache' => $this->readLogTail('/var/log/apache2/error.log', 'apache', 100),
-                'laravel' => $this->readLogTail(storage_path('logs/laravel.log'), 'laravel', 100),
+                'laravel' => $this->readLogTail($this->latestLaravelLogPath(), 'laravel', 100),
                 'fail2ban' => $this->readLogTail('/var/log/fail2ban.log', 'fail2ban', 100),
             ];
         });
 
         $externalNodes = self::checkExternalNodes();
+            $extTelemetry = [
+                'macbook_m1' => \Illuminate\Support\Facades\Cache::get('gateway:node_telemetry:macbook_m1'),
+                'rpi4_8gb' => \Illuminate\Support\Facades\Cache::get('gateway:node_telemetry:rpi4_8gb'),
+                'nas_storage' => \Illuminate\Support\Facades\Cache::get('gateway:node_telemetry:nas_storage'),
+            ];
+            foreach ($extTelemetry as $nid => $tdata) {
+                if (!empty($tdata['online'])) $externalNodes[$nid] = 'online';
+            }
 
         return view('dashboard', [
             'metrics' => $metrics,
@@ -443,6 +453,7 @@ final class DashboardController extends Controller
                     'macbook_m1' => $externalNodes['macbook_m1'] ?? 'standby',
                     'rpi4_8gb' => $externalNodes['rpi4_8gb'] ?? 'standby',
                 ],
+                'external_telemetry' => $extTelemetry,
                 'system_info' => [
                     'os_version' => $osVersion,
                     'php_version' => PHP_VERSION,
@@ -610,11 +621,21 @@ final class DashboardController extends Controller
     }
 
 
+        private function latestLaravelLogPath(): string
+    {
+        $files = glob(storage_path('logs/laravel-*.log')) ?: [];
+        if (!empty($files)) {
+            usort($files, fn($a, $b) => filemtime($b) <=> filemtime($a));
+            return $files[0];
+        }
+        return storage_path('logs/laravel.log');
+    }
+
     public function showLogs(string $type): View
     {
         $meta = match ($type) {
             'apache' => array('title' => 'Log Web Server Apache (error.log)', 'path' => '/var/log/apache2/error.log', 'accent' => 'red'),
-            'laravel' => array('title' => 'Log Applicativo Laravel (Gateway)', 'path' => storage_path('logs/laravel.log'), 'accent' => 'amber'),
+            'laravel' => array('title' => 'Log Applicativo Laravel (Gateway)', 'path' => $this->latestLaravelLogPath(), 'accent' => 'amber'),
             'fail2ban' => array('title' => 'Log Sicurezza & Intrusioni Fail2Ban', 'path' => '/var/log/fail2ban.log', 'accent' => 'emerald'),
         };
 

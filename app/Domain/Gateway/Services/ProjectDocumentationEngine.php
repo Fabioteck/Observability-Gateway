@@ -164,7 +164,81 @@ class ProjectDocumentationEngine
 
     private static function generateForLanguage(Domain $domain, string $fullPath, string $lang, array $facts, ?string $logoBase64): array
     {
-        $ollamaUrl = config('services.ollama.url', 'http://192.168.1.100:11434');
+                $readmeSnippet = '';
+        if (($folderPath ?? null) && file_exists(($folderPath ?? null) . '/README.md')) {
+            $readmeSnippet = mb_substr((string) file_get_contents(($folderPath ?? null) . '/README.md'), 0, 1200);
+        }
+        $viewsHeadings = [];
+        if (($folderPath ?? null) && is_dir(($folderPath ?? null) . '/resources/views')) {
+            foreach (array_slice(glob(($folderPath ?? null) . '/resources/views/*.blade.php') ?: [], 0, 4) as $vf) {
+                $vc = (string) file_get_contents($vf);
+                if (preg_match('/<title>(.*?)<\/title>/is', $vc, $tm)) $viewsHeadings[] = trim(strip_tags($tm[1]));
+                if (preg_match('/<h1[^>]*>(.*?)<\/h1>/is', $vc, $hm)) $viewsHeadings[] = trim(strip_tags($hm[1]));
+            }
+        }
+                $missionText = '';
+        if (!empty($folderPath) && file_exists($folderPath . '/MISSION.md')) {
+            $missionText = trim((string) file_get_contents($folderPath . '/MISSION.md'));
+        }
+        $diagramBase64 = null;
+        if (shell_exec('which dot')) {
+            $dotSrc = "digraph G { rankdir=LR; bgcolor=\"#f8fafc\"; node [shape=box, style=\"rounded,filled\", fontname=\"Helvetica\", fontsize=10, color=\"#cbd5e1\", fillcolor=\"#ffffff\"]; edge [color=\"#64748b\"]; " .
+                      "Proj [label=\"" . addslashes($domain->name) . "\\n(" . addslashes((string)$domain->redirect_url) . ")\", fillcolor=\"#dbeafe\", color=\"#3b82f6\", fontcolor=\"#1e3a8a\"]; " .
+                      "App [label=\"Application Layer\\nPHP / Laravel / Web\", fillcolor=\"#ecfdf5\", color=\"#10b981\"]; " .
+                      "Data [label=\"Data & Cache\\nPostgreSQL / Redis\", fillcolor=\"#fef3c7\", color=\"#f59e0b\"]; " .
+                      "AI [label=\"AI & Observability\\nGateway + Ollama M1\", fillcolor=\"#f3e8ff\", color=\"#8b5cf6\"]; " .
+                      "Proj -> App -> Data; App -> AI; }";
+            $tmpDot = '/tmp/dossier_' . $domain->id . '.dot';
+            $tmpPng = '/tmp/dossier_' . $domain->id . '.png';
+            @file_put_contents($tmpDot, $dotSrc);
+            @shell_exec("dot -Tpng " . escapeshellarg($tmpDot) . " -o " . escapeshellarg($tmpPng) . " 2>/dev/null");
+            if (file_exists($tmpPng)) {
+                $diagramBase64 = 'data:image/png;base64,' . base64_encode((string) file_get_contents($tmpPng));
+                @unlink($tmpPng);
+            }
+            @unlink($tmpDot);
+        }
+        $semanticContext = ($missionText !== '' ? "MISSIONE E CONTESTO UFFICIALE (MISSION.md): {$missionText}\n\n" : '') . "Progetto: {$domain->name} ({$domain->redirect_url}). ";
+        if (!empty($viewsHeadings)) $semanticContext .= "Titoli/Intestazioni rilevate: " . implode(' | ', array_unique($viewsHeadings)) . ". ";
+        if ($readmeSnippet !== '') $semanticContext .= "Estratto README: " . preg_replace('/\s+/', ' ', $readmeSnippet);
+                $readmeSnippet = '';
+        if (($folderPath ?? null) && file_exists(($folderPath ?? null) . '/README.md')) {
+            $readmeSnippet = mb_substr((string) file_get_contents(($folderPath ?? null) . '/README.md'), 0, 1200);
+        }
+        $viewsHeadings = [];
+        if (($folderPath ?? null) && is_dir(($folderPath ?? null) . '/resources/views')) {
+            foreach (array_slice(glob(($folderPath ?? null) . '/resources/views/*.blade.php') ?: [], 0, 4) as $vf) {
+                $vc = (string) file_get_contents($vf);
+                if (preg_match('/<title>(.*?)<\/title>/is', $vc, $tm)) $viewsHeadings[] = trim(strip_tags($tm[1]));
+                if (preg_match('/<h1[^>]*>(.*?)<\/h1>/is', $vc, $hm)) $viewsHeadings[] = trim(strip_tags($hm[1]));
+            }
+        }
+                $missionText = '';
+        if (!empty($folderPath) && file_exists($folderPath . '/MISSION.md')) {
+            $missionText = trim((string) file_get_contents($folderPath . '/MISSION.md'));
+        }
+        $diagramBase64 = null;
+        if (shell_exec('which dot')) {
+            $dotSrc = "digraph G { rankdir=LR; bgcolor=\"#f8fafc\"; node [shape=box, style=\"rounded,filled\", fontname=\"Helvetica\", fontsize=10, color=\"#cbd5e1\", fillcolor=\"#ffffff\"]; edge [color=\"#64748b\"]; " .
+                      "Proj [label=\"" . addslashes($domain->name) . "\\n(" . addslashes((string)$domain->redirect_url) . ")\", fillcolor=\"#dbeafe\", color=\"#3b82f6\", fontcolor=\"#1e3a8a\"]; " .
+                      "App [label=\"Application Layer\\nPHP / Laravel / Web\", fillcolor=\"#ecfdf5\", color=\"#10b981\"]; " .
+                      "Data [label=\"Data & Cache\\nPostgreSQL / Redis\", fillcolor=\"#fef3c7\", color=\"#f59e0b\"]; " .
+                      "AI [label=\"AI & Observability\\nGateway + Ollama M1\", fillcolor=\"#f3e8ff\", color=\"#8b5cf6\"]; " .
+                      "Proj -> App -> Data; App -> AI; }";
+            $tmpDot = '/tmp/dossier_' . $domain->id . '.dot';
+            $tmpPng = '/tmp/dossier_' . $domain->id . '.png';
+            @file_put_contents($tmpDot, $dotSrc);
+            @shell_exec("dot -Tpng " . escapeshellarg($tmpDot) . " -o " . escapeshellarg($tmpPng) . " 2>/dev/null");
+            if (file_exists($tmpPng)) {
+                $diagramBase64 = 'data:image/png;base64,' . base64_encode((string) file_get_contents($tmpPng));
+                @unlink($tmpPng);
+            }
+            @unlink($tmpDot);
+        }
+        $semanticContext = ($missionText !== '' ? "MISSIONE E CONTESTO UFFICIALE (MISSION.md): {$missionText}\n\n" : '') . "Progetto: {$domain->name} ({$domain->redirect_url}). ";
+        if (!empty($viewsHeadings)) $semanticContext .= "Titoli/Intestazioni rilevate: " . implode(' | ', array_unique($viewsHeadings)) . ". ";
+        if ($readmeSnippet !== '') $semanticContext .= "Estratto README: " . preg_replace('/\s+/', ' ', $readmeSnippet);
+        $ollamaUrl = config('services.ollama.url', 'http://192.168.178.186:11434');
         $model = config('services.ollama.model', 'qwen2.5-coder:3b');
 
         $prompt = self::buildPrompt($lang, $facts);
@@ -196,10 +270,10 @@ class ProjectDocumentationEngine
 
         $docsDir = $fullPath . '/docs';
         if (!is_dir($docsDir)) {
-            @mkdir($docsDir, 0775, true);
+            @ @mkdir($docsDir, 0775, true);
         }
         $mdFileName = 'DEVELOPER_GUIDE_' . strtoupper($lang) . '.md';
-        @file_put_contents($docsDir . '/' . $mdFileName, $mdContent);
+        @ @file_put_contents($docsDir . '/' . $mdFileName, $mdContent);
 
         self::writeAiContextFiles($fullPath, $facts);
 
@@ -207,6 +281,8 @@ class ProjectDocumentationEngine
             'domain' => $domain,
             'language' => $lang,
             'logoBase64' => $logoBase64,
+                'diagramBase64' => $diagramBase64,
+                'missionText' => $missionText,
             'title' => $facts['name'],
             'summaryPitch' => $summaryPitch,
             'sections' => $sections,
@@ -225,9 +301,9 @@ class ProjectDocumentationEngine
 
         $pdfLocalDir = $docsDir . '/pdf';
         if (!is_dir($pdfLocalDir)) {
-            @mkdir($pdfLocalDir, 0775, true);
+            @ @mkdir($pdfLocalDir, 0775, true);
         }
-        @file_put_contents($pdfLocalDir . '/' . $pdfFileName, $pdfContent);
+        @ @file_put_contents($pdfLocalDir . '/' . $pdfFileName, $pdfContent);
 
         $fileSize = strlen($pdfContent);
         $versionHash = sha1($pdfContent);
@@ -380,13 +456,13 @@ Provide your response in two parts separated by '---SECTIONS---':
         $geminiContent .= "- **Database:** " . ($facts['db_database'] ?? 'sqlite') . "\n";
         $geminiContent .= "- **Routes:** " . implode(', ', $facts['route_files']) . "\n";
         if (!file_exists($fullPath . '/GEMINI.md')) {
-            @file_put_contents($fullPath . '/GEMINI.md', $geminiContent);
+            @ @file_put_contents($fullPath . '/GEMINI.md', $geminiContent);
         }
 
         $claudeContent = "# CLAUDE.md - Guidelines for " . $facts['name'] . "\n\n";
         $claudeContent .= "This project is managed via Observability Gateway.\n";
         if (!file_exists($fullPath . '/CLAUDE.md')) {
-            @file_put_contents($fullPath . '/CLAUDE.md', $claudeContent);
+            @ @file_put_contents($fullPath . '/CLAUDE.md', $claudeContent);
         }
     }
 }

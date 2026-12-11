@@ -138,23 +138,23 @@ final class SyncApacheTrafficCommand extends Command
                 $os = $this->detectOs($userAgent);
                 $browser = $this->detectBrowser($userAgent);
 
-                $isLocal = in_array($ip, ['127.0.0.1', '::1']) || str_starts_with($ip, '192.168.') || str_starts_with($ip, '10.');
-                if ($isLocal) {
-                    $countryCode = 'LOCAL';
-                    $isItaly = true;
-                } else {
-                    $countryCode = 'EXT';
-                    $isItaly = false;
+                $geo = \App\Domain\Gateway\Support\GeoIpResolver::resolveOne($ip);
+                if (!empty($geo['is_datacenter'])) {
+                    $isBot = true;
                 }
 
                 $batch[] = [
                     'slug' => $domain->slug,
                     'ip_hash' => $ipHash,
+                    'ip_address' => $ip,
                     'ua_hash' => $uaHash,
                     'referer' => $referer !== '-' ? $referer : null,
                     'destination_url' => $domain->redirect_url,
-                    'country_code' => $countryCode,
-                    'is_italy' => $isItaly,
+                    'country_code' => $geo['country_code'],
+                    'country_name' => $geo['country_name'],
+                    'continent' => $geo['continent'],
+                    'isp' => $geo['isp'],
+                    'is_italy' => $geo['is_italy'],
                     'os' => $os,
                     'browser' => $browser,
                     'visitor_hash' => $visitorHash,

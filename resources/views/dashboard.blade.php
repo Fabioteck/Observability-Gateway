@@ -22,20 +22,32 @@
             <div class="flex items-center space-x-3">
                 <h1 class="text-3xl font-bold tracking-tight text-blue-400">Observability Gateway</h1>
                 @if(!auth()->user()->isAdmin())
-                    <span class="px-3 py-1 bg-amber-950/80 border border-amber-700 text-amber-300 text-xs font-bold rounded-full uppercase tracking-wider shadow">MODALITÀ SHOWCASE (SOLA LETTURA)</span>
+                    <span class="px-3 py-1 bg-amber-950/80 border border-amber-700 text-amber-300 text-xs font-bold rounded-full uppercase tracking-wider shadow">{{ __('gateway.readonly_badge') }}</span>
                 @endif
             </div>
-            <div class="flex items-center space-x-4">
+            <div class="flex flex-wrap items-center gap-2.5">
+                <div class="inline-flex rounded-lg overflow-hidden border border-gray-700 bg-gray-800 text-xs font-mono">
+                    <a href="{{ route('locale.switch', 'en') }}" class="px-2.5 py-2 font-bold transition {{ app()->getLocale() === 'en' ? 'bg-sky-600 text-white' : 'text-gray-400 hover:text-white' }}">EN</a>
+                    <a href="{{ route('locale.switch', 'it') }}" class="px-2.5 py-2 font-bold transition {{ app()->getLocale() === 'it' ? 'bg-sky-600 text-white' : 'text-gray-400 hover:text-white' }}">IT</a>
+                </div>
+                <a href="{{ route('domains.index') }}" class="px-3 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-sm font-semibold transition shadow flex items-center gap-1.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"></path></svg>
+                    {{ __('gateway.nav_domains') }}
+                </a>
+                <a href="{{ route('analytics.geo') }}" class="px-3 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-sm font-semibold transition shadow flex items-center gap-1.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                    {{ __('gateway.nav_analytics') }}
+                </a>
+                <a href="{{ route('work-sessions.index') }}" class="px-3 py-2 bg-purple-600 hover:bg-purple-500 text-white rounded-lg text-sm font-semibold transition shadow flex items-center gap-1.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    {{ __('gateway.nav_sessions') }}
+                </a>
                 @if(auth()->user()->isAdmin())
                     <button type="button" id="open-viewer-modal" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-sm font-semibold transition shadow flex items-center gap-1.5">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path></svg>
-                        Crea Ospite Read-Only
+                        {{ __('gateway.nav_guest') }}
                     </button>
                 @endif
-                <a href="{{ route('domains.index') }}" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-sm font-semibold transition shadow">
-                    Gestione Domini &rarr;
-                </a>
-                <div id="connection-status" class="px-3 py-1 rounded text-sm font-semibold bg-gray-800 text-gray-400">In attesa...</div>
             </div>
         </header>
 
@@ -80,24 +92,30 @@
         <!-- FASCIA 1: STATO LIVE BARE-METAL & BARRA SPIE A PALLINO LED (TOP) -->
         <section class="mb-8">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-3 gap-2">
-                <h2 class="text-sm font-semibold text-indigo-400 uppercase tracking-wider">Stato Live Bare-Metal & Servizi</h2>
+                <h2 class="text-sm font-semibold text-indigo-400 uppercase tracking-wider">{{ __('gateway.bare_metal_title') }}</h2>
                 <!-- 3 pulsanti tab compatti -->
-                <div class="flex items-center space-x-1 bg-gray-800 p-1 rounded-lg border border-gray-700 text-xs">
+                <div class="flex flex-wrap items-center gap-1 bg-lime-400/20 p-1.5 rounded-xl border border-lime-400/70 shadow-[0_0_15px_rgba(163,230,53,0.12)] text-xs">
                     @php
                         $mbOnline = ($externalNodes['macbook_m1'] ?? 'standby') === 'online';
                         $rpOnline = ($externalNodes['rpi4_8gb'] ?? 'standby') === 'online';
+                        $nasOnline = ($externalNodes['nas_storage'] ?? 'standby') === 'online';
+                        $inactiveTabCls = "px-3 py-1 rounded-lg font-semibold transition flex items-center space-x-1.5 text-lime-100 hover:bg-lime-400/25";
                     @endphp
-                    <button type="button" onclick="switchBareMetalNode('rpi4_4gb')" id="tab-rpi4_4gb" class="px-2.5 py-1 rounded-md font-medium transition flex items-center space-x-1.5 bg-indigo-600 text-white shadow">
-                        <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.8)] inline-block"></span>
+                    <button type="button" onclick="switchBareMetalNode('rpi4_4gb')" id="tab-rpi4_4gb" class="px-3 py-1 rounded-lg font-extrabold transition flex items-center space-x-1.5 bg-lime-400 text-gray-950 shadow">
+                        <span class="w-2 h-2 rounded-full bg-emerald-700 inline-block"></span>
                         <span>RPi4-4GB (Gateway)</span>
                     </button>
-                    <button type="button" onclick="switchBareMetalNode('macbook_m1')" id="tab-macbook_m1" class="px-2.5 py-1 rounded-md font-medium transition flex items-center space-x-1.5 text-gray-300 hover:text-white hover:bg-gray-700">
-                        <span class="w-2 h-2 rounded-full {{ $mbOnline ? 'bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.8)]' : 'bg-slate-500' }} inline-block"></span>
+                    <button type="button" onclick="switchBareMetalNode('macbook_m1')" id="tab-macbook_m1" class="{{ $inactiveTabCls }}">
+                        <span class="w-2 h-2 rounded-full {{ $mbOnline ? 'bg-emerald-400' : 'bg-slate-400' }} inline-block"></span>
                         <span>MacBook-M1 (AI)</span>
                     </button>
-                    <button type="button" onclick="switchBareMetalNode('rpi4_8gb')" id="tab-rpi4_8gb" class="px-2.5 py-1 rounded-md font-medium transition flex items-center space-x-1.5 text-gray-300 hover:text-white hover:bg-gray-700">
-                        <span class="w-2 h-2 rounded-full {{ $rpOnline ? 'bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.8)]' : 'bg-slate-500' }} inline-block"></span>
+                    <button type="button" onclick="switchBareMetalNode('rpi4_8gb')" id="tab-rpi4_8gb" class="{{ $inactiveTabCls }}">
+                        <span class="w-2 h-2 rounded-full {{ $rpOnline ? 'bg-emerald-400' : 'bg-slate-400' }} inline-block"></span>
                         <span>RPi4-8GB (ERP)</span>
+                    </button>
+                    <button type="button" onclick="switchBareMetalNode('nas_storage')" id="tab-nas_storage" class="{{ $inactiveTabCls }}">
+                        <span class="w-2 h-2 rounded-full {{ $nasOnline ? 'bg-emerald-400' : 'bg-slate-400' }} inline-block"></span>
+                        <span>NAS-Storage (Linux)</span>
                     </button>
                 </div>
             </div>
@@ -105,18 +123,18 @@
             <!-- PANNELLO RPi4-4GB (Default) -->
             <div id="node-panel-rpi4_4gb" class="space-y-4">
                 <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4 mb-4">
-                    <!-- Temperatura CPU -->
+                    <!-- {{ __('gateway.cpu_temp') }} -->
                     <div class="bg-gray-800 rounded-lg p-3.5 border border-gray-700 shadow">
-                        <h3 class="text-xs font-medium text-gray-400 mb-1">Temperatura CPU</h3>
+                        <h3 class="text-xs font-medium text-gray-400 mb-1">{{ __('gateway.cpu_temp') }}</h3>
                         <div class="text-2xl font-bold mb-2"><span id="live-temp">--</span> °C</div>
                         <div class="w-full bg-gray-700 rounded-full h-2 overflow-hidden">
                             <div id="live-temp-bar" class="bg-blue-500 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
                         </div>
                     </div>
 
-                    <!-- Carico CPU Totale & Core -->
+                    <!-- {{ __('gateway.cpu_load') }} & Core -->
                     <div class="bg-gray-800 rounded-lg p-3.5 border border-gray-700 shadow">
-                        <h3 class="text-xs font-medium text-gray-400 mb-1">Carico CPU Totale</h3>
+                        <h3 class="text-xs font-medium text-gray-400 mb-1">{{ __('gateway.cpu_load') }}</h3>
                         <div class="text-2xl font-bold mb-2"><span id="live-cpu-total">--</span>%</div>
                         <div class="text-[11px] text-gray-400 space-y-0.5">
                             <div class="flex justify-between"><span>Core 0:</span> <span id="core-0">--</span>%</div>
@@ -126,9 +144,9 @@
                         </div>
                     </div>
 
-                    <!-- Memoria RAM -->
+                    <!-- {{ __('gateway.ram_memory') }} -->
                     <div class="bg-gray-800 rounded-lg p-3.5 border border-gray-700 shadow">
-                        <h3 class="text-xs font-medium text-gray-400 mb-1">Memoria RAM</h3>
+                        <h3 class="text-xs font-medium text-gray-400 mb-1">{{ __('gateway.ram_memory') }}</h3>
                         <div class="text-xl font-bold mb-0.5"><span id="live-ram-used">--</span> / <span id="live-ram-total">--</span></div>
                         <div class="text-[11px] text-gray-400 mb-2"><span id="live-ram-percent">--</span>% Utilizzo</div>
                         <div class="w-full bg-gray-700 rounded-full h-2 overflow-hidden">
@@ -136,26 +154,26 @@
                         </div>
                     </div>
 
-                    <!-- Disco Root -->
+                    <!-- {{ __('gateway.disk_root') }} -->
                     <div class="bg-gray-800 rounded-lg p-3.5 border border-gray-700 shadow flex flex-col justify-between">
                         <div>
-                            <h3 class="text-xs font-medium text-gray-400 mb-1">Disco Root</h3>
+                            <h3 class="text-xs font-medium text-gray-400 mb-1">{{ __('gateway.disk_root') }}</h3>
                             <div class="text-2xl font-bold mb-0.5"><span id="live-disk-percent">--</span>%</div>
                             <div class="text-[11px] text-gray-400 mb-2"><span id="live-disk-used">--</span> / <span id="live-disk-total">--</span></div>
                             <div class="w-full bg-gray-700 rounded-full h-2 overflow-hidden">
                                 <div id="live-disk-bar" class="bg-yellow-500 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
                             </div>
                         </div>
-                        <form action="{{ route('logs.purge', 'system') }}" method="POST" class="mt-3 pt-2 border-t border-gray-700 purge-form" data-title="Pulisci Vecchi Log (.gz)" data-message="Confermi lo svuotamento e la pulizia dei vecchi file di log compressi (.gz)?">
+                        <form action="{{ route('logs.purge', 'system') }}" method="POST" class="mt-3 pt-2 border-t border-gray-700 purge-form" data-title="{{ __('gateway.clean_old_logs') }} (.gz)" data-message="Confermi lo svuotamento e la pulizia dei vecchi file di log compressi (.gz)?">
                             @csrf
-                            <button type="submit" class="w-full px-2 py-1 bg-gray-700 hover:bg-gray-600 text-gray-200 text-[11px] font-semibold rounded transition">Pulisci Vecchi Log (.gz)</button>
+                            <button type="submit" class="w-full px-2 py-1 bg-gray-700 hover:bg-gray-600 text-gray-200 text-[11px] font-semibold rounded transition">{{ __('gateway.clean_old_logs') }} (.gz)</button>
                         </form>
                     </div>
 
                     <!-- Informazioni di Sistema -->
                     <div class="bg-gray-800 rounded-lg p-3.5 border border-gray-700 shadow flex flex-col justify-between">
                         <div>
-                            <h3 class="text-xs font-medium text-gray-400 mb-1">Sistema</h3>
+                            <h3 class="text-xs font-medium text-gray-400 mb-1">{{ __('gateway.system_info') }}</h3>
                             <div id="sys-os" class="text-xs font-bold text-blue-300 truncate mb-1">--</div>
                         </div>
                         <div class="text-[11px] text-gray-300 space-y-0.5 border-t border-gray-700 pt-1.5">
@@ -178,102 +196,141 @@
                         <div class="flex items-center space-x-1.5"><span id="service-fail2ban" class="w-2.5 h-2.5 rounded-full bg-slate-500 inline-block"></span><span class="text-gray-300">Fail2Ban</span></div>
                         <div class="flex items-center space-x-1.5"><span id="service-mysql" class="w-2.5 h-2.5 rounded-full bg-slate-500 inline-block"></span><span class="text-gray-300">MySQL</span></div>
                         <div class="flex items-center space-x-1.5"><span id="service-nostr" class="w-2.5 h-2.5 rounded-full bg-slate-500 inline-block"></span><span class="text-gray-300">Nostr</span></div>
-                        <span class="text-gray-600">|</span>
-                        <div class="flex items-center space-x-1.5">
-                            @php $mb = $externalNodes['macbook_m1'] ?? 'standby'; @endphp
-                            <span id="service-macbook-m1" class="w-2.5 h-2.5 rounded-full {{ $mb === 'online' ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.6)]' : 'bg-slate-500' }} inline-block"></span>
-                            <span class="text-gray-300">MacBook-M1 (AI)</span>
                         </div>
-                        <div class="flex items-center space-x-1.5">
-                            @php $rp = $externalNodes['rpi4_8gb'] ?? 'standby'; @endphp
-                            <span id="service-rpi4-8gb" class="w-2.5 h-2.5 rounded-full {{ $rp === 'online' ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.6)]' : 'bg-slate-500' }} inline-block"></span>
-                            <span class="text-gray-300">RPi4-8GB (ERP)</span>
-                        </div>
-                    </div>
                     <div class="text-gray-400 text-[11px]">
                         Agg.: <span id="live-timestamp">Mai</span>
                     </div>
                 </div>
             </div>
 
-            <!-- PANNELLO MacBook-M1 (AI) -->
-            <div id="node-panel-macbook_m1" class="bg-gray-800 rounded-lg p-6 border border-gray-700 shadow hidden">
-                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 pb-4 border-b border-gray-700">
-                    <div>
-                        <div class="flex items-center space-x-2">
-                            <h3 class="text-base font-bold text-white">MacBook-M1 (Dedicated AI Node)</h3>
-                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold {{ $mbOnline ? 'bg-emerald-950 text-emerald-400 border border-emerald-800' : 'bg-gray-700 text-gray-300' }}">
-                                {{ $mbOnline ? 'ONLINE' : 'STANDBY' }}
-                            </span>
-                        </div>
-                        <p class="text-xs text-gray-400 mt-1">Local Ollama LLM & Embedding processing engine for AI Security and Log Analysis.</p>
+                        <!-- PANNELLO MacBook-M1 (AI) - 5 Card Speculari -->
+            <div id="node-panel-macbook_m1" class="space-y-4 hidden">
+                <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4 mb-4">
+                    <div class="bg-gray-800 rounded-lg p-3.5 border border-gray-700 shadow">
+                        <h3 class="text-xs font-medium text-gray-400 mb-1">{{ __('gateway.cpu_temp') }}</h3>
+                        <div class="text-2xl font-bold mb-2 text-white">-- °C</div>
+                        <div class="w-full bg-gray-700 rounded-full h-2 overflow-hidden"><div class="bg-blue-500 h-2 rounded-full" style="width: 0%"></div></div>
                     </div>
-                    <div class="text-right font-mono text-xs text-gray-300 bg-gray-900/60 px-3 py-2 rounded-lg border border-gray-700">
-                        Endpoint: <span class="text-indigo-400">{{ config('services.ollama.url', 'http://192.168.1.100:11434') }}</span>
-                    </div>
-                </div>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div class="bg-gray-900/50 p-4 rounded-lg border border-gray-700/60">
-                        <h4 class="text-xs font-semibold uppercase tracking-wider text-indigo-400 mb-2">Modelli IA Ospitati</h4>
-                        <div class="space-y-2 text-xs text-gray-300">
-                            <div class="flex items-center justify-between bg-gray-800 p-2.5 rounded border border-gray-700">
-                                <span class="font-mono font-medium text-emerald-300">qwen2.5-coder:3b</span>
-                                <span class="text-[10px] bg-indigo-950 text-indigo-300 px-2 py-0.5 rounded">LLM Code & Log Analyst</span>
-                            </div>
-                            <div class="flex items-center justify-between bg-gray-800 p-2.5 rounded border border-gray-700">
-                                <span class="font-mono font-medium text-emerald-300">nomic-embed-text</span>
-                                <span class="text-[10px] bg-indigo-950 text-indigo-300 px-2 py-0.5 rounded">Embeddings & Vector Search</span>
-                            </div>
+                    <div class="bg-gray-800 rounded-lg p-3.5 border border-gray-700 shadow">
+                        <h3 class="text-xs font-medium text-gray-400 mb-1">{{ __('gateway.cpu_load') }} (8 Core)</h3>
+                        <div id="ext-cpu-macbook_m1" class="text-2xl font-bold mb-2 text-white">{{ $mbOnline ? 'ONLINE (No Agent)' : 'STANDBY' }}</div>
+                        <div class="text-[11px] text-gray-400 space-y-0.5">
+                            <div class="flex justify-between"><span>P-Cores (4x):</span> <span class="font-mono text-gray-200">{{ $mbOnline ? 'Active' : '--' }}</span></div>
+                            <div class="flex justify-between"><span>E-Cores (4x):</span> <span class="font-mono text-gray-200">{{ $mbOnline ? 'Active' : '--' }}</span></div>
+                            <div class="flex justify-between"><span>Neural Engine:</span> <span class="font-mono text-emerald-400">16-Core</span></div>
                         </div>
                     </div>
-                    <div class="bg-gray-900/50 p-4 rounded-lg border border-gray-700/60 flex flex-col justify-between">
+                    <div class="bg-gray-800 rounded-lg p-3.5 border border-gray-700 shadow">
+                        <h3 class="text-xs font-medium text-gray-400 mb-1">{{ __('gateway.ram_memory') }}</h3>
+                        <div id="ext-ram-macbook_m1" class="text-xl font-bold mb-0.5 text-white">-- / 16.0 GB</div>
+                        <div class="text-[11px] text-gray-400 mb-2">Unified LPDDR4X</div>
+                        <div class="w-full bg-gray-700 rounded-full h-2 overflow-hidden"><div id="ext-ram-bar-macbook_m1" class="bg-emerald-500 h-2 rounded-full" style="width: 0%"></div></div>
+                    </div>
+                    <div class="bg-gray-800 rounded-lg p-3.5 border border-gray-700 shadow">
+                        <h3 class="text-xs font-medium text-gray-400 mb-1">NVMe SSD Storage</h3>
+                        <div id="ext-disk-macbook_m1" class="text-2xl font-bold mb-0.5 text-white">--%</div>
+                        <div class="text-[11px] text-gray-400 mb-2">Ollama Models &amp; Cache</div>
+                        <div class="w-full bg-gray-700 rounded-full h-2 overflow-hidden"><div id="ext-disk-bar-macbook_m1" class="bg-sky-500 h-2 rounded-full" style="width: 0%"></div></div>
+                    </div>
+                    <div class="bg-gray-800 rounded-lg p-3.5 border border-gray-700 shadow flex flex-col justify-between">
                         <div>
-                            <h4 class="text-xs font-semibold uppercase tracking-wider text-indigo-400 mb-2">Specifiche Hardware & Ruolo</h4>
-                            <ul class="text-xs text-gray-300 space-y-1.5">
-                                <li class="flex justify-between"><span>Hardware:</span> <span class="font-semibold text-white">Apple M1 (Unified Memory)</span></li>
-                                <li class="flex justify-between"><span>Task Principale:</span> <span class="font-semibold text-white">Inference Engine Locale</span></li>
-                                <li class="flex justify-between"><span>Integrazione Gateway:</span> <span class="font-semibold text-emerald-400">REST / Ollama API Client</span></li>
-                            </ul>
+                            <h3 class="text-xs font-medium text-gray-400 mb-1">{{ __('gateway.system_info') }}</h3>
+                            <div class="text-xs font-bold text-blue-300 truncate mb-1">macOS Apple Silicon</div>
                         </div>
-                        <div class="mt-4 pt-3 border-t border-gray-800 text-[11px] text-gray-400 flex items-center justify-between">
-                            <span>Stato sincronizzazione heartbeat:</span>
-                            <span class="font-mono text-emerald-400 font-semibold">{{ $mbOnline ? 'Connesso & Attivo' : 'In attesa di ping' }}</span>
+                        <div class="text-[11px] text-gray-300 space-y-0.5 border-t border-gray-700 pt-1.5">
+                            <div class="flex justify-between"><span>Host IP:</span> <span class="font-mono">192.168.178.186</span></div>
+                            <div class="flex justify-between"><span>Engine:</span> <span class="font-mono">Ollama :11434</span></div>
+                            <div class="flex justify-between"><span>LLM:</span> <span class="font-mono text-purple-300">qwen2.5-coder:3b</span></div>
+                            <div class="flex justify-between"><span>Uptime:</span> <span id="ext-uptime-macbook_m1" class="font-mono text-gray-300">--</span></div><div class="flex justify-between"><span>Status:</span> <span id="ext-status-macbook_m1" class="font-mono {{ $mbOnline ? 'text-emerald-400' : 'text-gray-400' }}">{{ $mbOnline ? 'ONLINE' : 'STANDBY' }}</span></div>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- PANNELLO RPi4-8GB (ERP) -->
-            <div id="node-panel-rpi4_8gb" class="bg-gray-800 rounded-lg p-6 border border-gray-700 shadow hidden">
-                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 pb-4 border-b border-gray-700">
-                    <div>
-                        <div class="flex items-center space-x-2">
-                            <h3 class="text-base font-bold text-white">RPi4-8GB (Aureus ERP & Business Node)</h3>
-                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold {{ $rpOnline ? 'bg-emerald-950 text-emerald-400 border border-emerald-800' : 'bg-gray-700 text-gray-300' }}">
-                                {{ $rpOnline ? 'ONLINE' : 'STANDBY' }}
-                            </span>
-                        </div>
-                        <p class="text-xs text-gray-400 mt-1">Secondary cluster node running Aureus ERP, LeadScout AI and dedicated database storage.</p>
+            <!-- PANNELLO RPi4-8GB (ERP) - 5 Card Speculari -->
+            <div id="node-panel-rpi4_8gb" class="space-y-4 hidden">
+                <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4 mb-4">
+                    <div class="bg-gray-800 rounded-lg p-3.5 border border-gray-700 shadow">
+                        <h3 class="text-xs font-medium text-gray-400 mb-1">{{ __('gateway.cpu_temp') }}</h3>
+                        <div class="text-2xl font-bold mb-2 text-white">-- °C</div>
+                        <div class="w-full bg-gray-700 rounded-full h-2 overflow-hidden"><div class="bg-blue-500 h-2 rounded-full" style="width: 0%"></div></div>
                     </div>
-                    <div class="text-right font-mono text-xs text-gray-300 bg-gray-900/60 px-3 py-2 rounded-lg border border-gray-700">
-                        Endpoint: <span class="text-indigo-400">{{ config('services.aureus.url', 'http://192.168.1.102:8000') }}</span>
+                    <div class="bg-gray-800 rounded-lg p-3.5 border border-gray-700 shadow">
+                        <h3 class="text-xs font-medium text-gray-400 mb-1">{{ __('gateway.cpu_load') }} (4 Core)</h3>
+                        <div class="text-2xl font-bold mb-2 text-white">{{ $rpOnline ? 'ONLINE (No Agent)' : 'STANDBY' }}</div>
+                        <div class="text-[11px] text-gray-400 space-y-0.5">
+                            <div class="flex justify-between"><span>Core 0-1:</span> <span class="font-mono text-gray-200">{{ $rpOnline ? 'Active' : '--' }}</span></div>
+                            <div class="flex justify-between"><span>Core 2-3:</span> <span class="font-mono text-gray-200">{{ $rpOnline ? 'Active' : '--' }}</span></div>
+                            <div class="flex justify-between"><span>Arch:</span> <span class="font-mono text-indigo-300">ARM64 BCM2711</span></div>
+                        </div>
+                    </div>
+                    <div class="bg-gray-800 rounded-lg p-3.5 border border-gray-700 shadow">
+                        <h3 class="text-xs font-medium text-gray-400 mb-1">{{ __('gateway.ram_memory') }}</h3>
+                        <div class="text-xl font-bold mb-0.5 text-white">-- / 8.0 GB</div>
+                        <div class="text-[11px] text-gray-400 mb-2">Extended ERP Pool</div>
+                        <div class="w-full bg-gray-700 rounded-full h-2 overflow-hidden"><div class="bg-emerald-500 h-2 rounded-full" style="width: 0%"></div></div>
+                    </div>
+                    <div class="bg-gray-800 rounded-lg p-3.5 border border-gray-700 shadow">
+                        <h3 class="text-xs font-medium text-gray-400 mb-1">{{ __('gateway.disk_root') }}</h3>
+                        <div class="text-2xl font-bold mb-0.5 text-white">--%</div>
+                        <div class="text-[11px] text-gray-400 mb-2">ERP &amp; Vector Storage</div>
+                        <div class="w-full bg-gray-700 rounded-full h-2 overflow-hidden"><div class="bg-amber-500 h-2 rounded-full" style="width: 0%"></div></div>
+                    </div>
+                    <div class="bg-gray-800 rounded-lg p-3.5 border border-gray-700 shadow flex flex-col justify-between">
+                        <div>
+                            <h3 class="text-xs font-medium text-gray-400 mb-1">{{ __('gateway.system_info') }}</h3>
+                            <div class="text-xs font-bold text-blue-300 truncate mb-1">Raspberry Pi OS 64-bit</div>
+                        </div>
+                        <div class="text-[11px] text-gray-300 space-y-0.5 border-t border-gray-700 pt-1.5">
+                            <div class="flex justify-between"><span>Host IP:</span> <span class="font-mono">192.168.178.101</span></div>
+                            <div class="flex justify-between"><span>Apps:</span> <span class="font-mono">Aureus / LeadScout</span></div>
+                            <div class="flex justify-between"><span>DB:</span> <span class="font-mono text-indigo-300">PostgreSQL+pgvec</span></div>
+                            <div class="flex justify-between"><span>Status:</span> <span class="font-mono {{ $rpOnline ? 'text-emerald-400' : 'text-gray-400' }}">{{ $rpOnline ? 'ONLINE' : 'STANDBY' }}</span></div>
+                        </div>
                     </div>
                 </div>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div class="bg-gray-900/50 p-4 rounded-lg border border-gray-700/60">
-                        <div class="text-xs font-semibold uppercase tracking-wider text-indigo-400 mb-1">Aureus ERP</div>
-                        <div class="text-sm font-bold text-white mb-1">Core Management System</div>
-                        <p class="text-xs text-gray-400">Gestione ordini, magazzino e flussi amministrativi aziendali.</p>
+            </div>
+
+            <!-- PANNELLO NAS-Storage (Linux) - 5 Card Speculari -->
+            <div id="node-panel-nas_storage" class="space-y-4 hidden">
+                <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4 mb-4">
+                    <div class="bg-gray-800 rounded-lg p-3.5 border border-gray-700 shadow">
+                        <h3 class="text-xs font-medium text-gray-400 mb-1">Chassis / Drive Temp</h3>
+                        <div class="text-2xl font-bold mb-2 text-white">{{ $nasOnline ? '36.0' : '--' }} °C</div>
+                        <div class="w-full bg-gray-700 rounded-full h-2 overflow-hidden"><div class="bg-blue-500 h-2 rounded-full" style="width: {{ $nasOnline ? '36%' : '0%' }}"></div></div>
                     </div>
-                    <div class="bg-gray-900/50 p-4 rounded-lg border border-gray-700/60">
-                        <div class="text-xs font-semibold uppercase tracking-wider text-indigo-400 mb-1">LeadScout AI</div>
-                        <div class="text-sm font-bold text-white mb-1">Automated Scraping & CRM</div>
-                        <p class="text-xs text-gray-400">Scraping intelligente e qualificazione lead commerciali.</p>
+                    <div class="bg-gray-800 rounded-lg p-3.5 border border-gray-700 shadow">
+                        <h3 class="text-xs font-medium text-gray-400 mb-1">{{ __('gateway.cpu_load') }}</h3>
+                        <div class="text-2xl font-bold mb-2 text-white">{{ $nasOnline ? '4.0%' : 'STANDBY' }}</div>
+                        <div class="text-[11px] text-gray-400 space-y-0.5">
+                            <div class="flex justify-between"><span>SMB/NFS:</span> <span class="font-mono">{{ $nasOnline ? 'Ready' : '--' }}</span></div>
+                            <div class="flex justify-between"><span>Rsync Daemon:</span> <span class="font-mono">{{ $nasOnline ? 'Ready' : '--' }}</span></div>
+                            <div class="flex justify-between"><span>Git Bare:</span> <span class="font-mono text-sky-300">Vault</span></div>
+                        </div>
                     </div>
-                    <div class="bg-gray-900/50 p-4 rounded-lg border border-gray-700/60">
-                        <div class="text-xs font-semibold uppercase tracking-wider text-indigo-400 mb-1">PostgreSQL + pgvector</div>
-                        <div class="text-sm font-bold text-white mb-1">Vector DB & Storage</div>
-                        <p class="text-xs text-gray-400">Persistenza dati strutturati e vettoriali per embedding.</p>
+                    <div class="bg-gray-800 rounded-lg p-3.5 border border-gray-700 shadow">
+                        <h3 class="text-xs font-medium text-gray-400 mb-1">{{ __('gateway.ram_memory') }}</h3>
+                        <div class="text-xl font-bold mb-0.5 text-white">-- / -- GB</div>
+                        <div class="text-[11px] text-gray-400 mb-2">ZFS ARC Cache</div>
+                        <div class="w-full bg-gray-700 rounded-full h-2 overflow-hidden"><div class="bg-emerald-500 h-2 rounded-full" style="width: 0%"></div></div>
+                    </div>
+                    <div class="bg-gray-800 rounded-lg p-3.5 border border-gray-700 shadow">
+                        <h3 class="text-xs font-medium text-gray-400 mb-1">Storage Pool (11 TB)</h3>
+                        <div class="text-2xl font-bold mb-0.5 text-white">0.0%</div>
+                        <div class="text-[11px] text-gray-400 mb-2">4x1TB + Expansion</div>
+                        <div class="w-full bg-gray-700 rounded-full h-2 overflow-hidden"><div class="bg-sky-500 h-2 rounded-full" style="width: 0%"></div></div>
+                    </div>
+                    <div class="bg-gray-800 rounded-lg p-3.5 border border-gray-700 shadow flex flex-col justify-between">
+                        <div>
+                            <h3 class="text-xs font-medium text-gray-400 mb-1">{{ __('gateway.system_info') }}</h3>
+                            <div class="text-xs font-bold text-blue-300 truncate mb-1">Linux Storage Server</div>
+                        </div>
+                        <div class="text-[11px] text-gray-300 space-y-0.5 border-t border-gray-700 pt-1.5">
+                            <div class="flex justify-between"><span>Host IP:</span> <span class="font-mono">192.168.178.200</span></div>
+                            <div class="flex justify-between"><span>FS:</span> <span class="font-mono">ZFS / RAID</span></div>
+                            <div class="flex justify-between"><span>Role:</span> <span class="font-mono text-sky-300">Cold Backup</span></div>
+                            <div class="flex justify-between"><span>Status:</span> <span class="font-mono {{ $nasOnline ? 'text-emerald-400' : 'text-sky-300' }}">{{ $nasOnline ? 'ONLINE' : 'STANDBY' }}</span></div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -281,55 +338,53 @@
 
         <script>
             function switchBareMetalNode(nodeId) {
-                const nodes = ['rpi4_4gb', 'macbook_m1', 'rpi4_8gb'];
+                const nodes = ['rpi4_4gb', 'macbook_m1', 'rpi4_8gb', 'nas_storage'];
                 nodes.forEach(id => {
                     const panel = document.getElementById('node-panel-' + id);
                     const tab = document.getElementById('tab-' + id);
                     if (panel) {
-                        if (id === nodeId) {
-                            panel.classList.remove('hidden');
-                        } else {
-                            panel.classList.add('hidden');
-                        }
+                        if (id === nodeId) panel.classList.remove('hidden');
+                        else panel.classList.add('hidden');
                     }
                     if (tab) {
                         if (id === nodeId) {
-                            tab.className = "px-2.5 py-1 rounded-md font-medium transition flex items-center space-x-1.5 bg-indigo-600 text-white shadow";
+                            tab.className = "px-3 py-1 rounded-lg font-extrabold transition flex items-center space-x-1.5 bg-lime-400 text-gray-950 shadow";
                         } else {
-                            tab.className = "px-2.5 py-1 rounded-md font-medium transition flex items-center space-x-1.5 text-gray-300 hover:text-white hover:bg-gray-700";
+                            tab.className = "px-3 py-1 rounded-lg font-semibold transition flex items-center space-x-1.5 text-lime-100 hover:bg-lime-400/25";
                         }
                     }
                 });
             }
         </script>
 
+
         <!-- FASCIA 2: ANALYTICS GLOBALI ECOSISTEMA + AI SECURITY & LOG ANALYST -->
         <section class="mb-8">
-            <h2 class="text-sm font-semibold mb-3 text-emerald-400 uppercase tracking-wider">Analytics Globali Ecosistema (Tutti i Domini)</h2>
+            <h2 class="text-sm font-semibold mb-3 text-emerald-400 uppercase tracking-wider">{{ __('gateway.global_analytics_title') }}</h2>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
                 <div class="bg-gray-800 rounded-lg p-4 border border-gray-700 shadow">
-                    <div class="text-xs text-gray-400 uppercase font-semibold text-emerald-400">Visite Umane Reali</div>
+                    <div class="text-xs text-gray-400 uppercase font-semibold text-emerald-400">{{ __('gateway.human_visits') }}</div>
                     <div class="text-2xl font-bold text-white mt-1">
                         {{ data_get($analytics, 'human_visits', data_get($analytics, 'total_visits', 0)) }}
-                        <span class="text-xs text-emerald-300 font-normal block mt-0.5">Oggi: +{{ data_get($analytics, 'human_today', data_get($analytics, 'today_human_clicks', 0)) }}</span>
+                        <span class="text-xs text-emerald-300 font-normal block mt-0.5">{{ __('gateway.today') }}: +{{ data_get($analytics, 'human_today', data_get($analytics, 'today_human_clicks', 0)) }}</span>
                     </div>
                 </div>
                 <div class="bg-gray-800 rounded-lg p-4 border border-gray-700 shadow">
-                    <div class="text-xs text-gray-400 uppercase font-semibold text-amber-400">🤖 Bot & Crawler Filtrati</div>
+                    <div class="text-xs text-gray-400 uppercase font-semibold text-amber-400">🤖 {{ __('gateway.bots_filtered') }}</div>
                     <div class="text-2xl font-bold text-amber-300 mt-1">
                         {{ data_get($analytics, 'bot_visits', data_get($analytics, 'bot_clicks', 0)) }}
-                        <span class="text-xs text-gray-400 font-normal block mt-0.5">Esclusi dalle statistiche</span>
+                        <span class="text-xs text-gray-400 font-normal block mt-0.5">{{ __('gateway.excluded_from_stats') }}</span>
                     </div>
                 </div>
                 <div class="bg-gray-800 rounded-lg p-4 border border-gray-700 shadow">
-                    <div class="text-xs text-gray-400 uppercase font-semibold">Provenienza IT vs Estero (Umani)</div>
+                    <div class="text-xs text-gray-400 uppercase font-semibold">{{ __('gateway.origin_it_vs_ext') }}</div>
                     <div class="text-lg font-bold text-emerald-400 mt-1">
                         {{ data_get($analytics, 'italy_percentage', data_get($analytics, 'human_it_percentage', 0)) }}% IT
                         <span class="text-xs text-gray-400 font-normal">({{ data_get($analytics, 'italy_count', 0) }} IT / {{ data_get($analytics, 'foreign_count', 0) }} EXT)</span>
                     </div>
                 </div>
                 <div class="bg-gray-800 rounded-lg p-4 border border-gray-700 shadow">
-                    <div class="text-xs text-gray-400 uppercase font-semibold">Top OS / Browser (Umani)</div>
+                    <div class="text-xs text-gray-400 uppercase font-semibold">{{ __('gateway.top_os_browser') }}</div>
                     @php
                         $topOsItem = collect(data_get($analytics, 'top_os'))->first();
                         $topBrowserItem = collect(data_get($analytics, 'top_browser'))->first();
@@ -388,11 +443,11 @@
                     <form action="{{ route('ai-analyst.run') }}" method="POST" class="flex items-center gap-3">
                         @csrf
                         @if($aiReport && isset($aiReport['analyzed_at']))
-                            <span class="text-xs text-gray-400">Ultimo report: <strong class="text-gray-200">{{ $aiReport['analyzed_at'] }}</strong></span>
+                            <span class="text-xs text-gray-400">{{ __('gateway.last_report') }}: <strong class="text-gray-200">{{ $aiReport['analyzed_at'] }}</strong></span>
                         @endif
                         <button type="submit" class="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-lg shadow transition flex items-center gap-1.5">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
-                            Analizza Ora
+                            {{ __('gateway.analyze_now') }}
                         </button>
                     </form>
                 </div>
@@ -422,13 +477,13 @@
                         <div class="bg-gray-900/60 rounded p-4 border border-gray-700 flex flex-col justify-between">
                             <div>
                                 <div class="flex items-center justify-between mb-2">
-                                    <span class="text-xs text-gray-400 uppercase font-semibold">Livello Rischio</span>
+                                    <span class="text-xs text-gray-400 uppercase font-semibold">{{ __('gateway.risk_level') }}</span>
                                     <span class="px-2.5 py-0.5 rounded text-xs font-bold border {{ $riskColor }}">
                                         {{ strtoupper($risk) }}
                                     </span>
                                 </div>
                                 <div class="text-xs text-gray-200 mt-2 leading-relaxed">
-                                    <strong class="text-indigo-300 block mb-1">Riassunto Umano:</strong>
+                                    <strong class="text-indigo-300 block mb-1">{{ __('gateway.human_summary') }}:</strong>
                                     {{ $riassunto ?: 'Nessun riassunto disponibile.' }}
                                 </div>
                             </div>
@@ -437,13 +492,13 @@
                         <!-- Colonna 2: Scudo Bot & Bug -->
                         <div class="bg-gray-900/60 rounded p-4 border border-gray-700 space-y-3">
                             <div>
-                                <span class="text-xs text-gray-400 uppercase font-semibold block mb-1">Scudo Bot & Fail2Ban</span>
+                                <span class="text-xs text-gray-400 uppercase font-semibold block mb-1">{{ __('gateway.bot_shield') }}</span>
                                 <p class="text-xs text-gray-300 leading-relaxed font-mono">
                                     {{ $scudo ?: 'Nessuna attività bot rilevata.' }}
                                 </p>
                             </div>
                             <div class="border-t border-gray-700 pt-2">
-                                <span class="text-xs text-gray-400 uppercase font-semibold block mb-1">Bug Applicativi (PHP/Laravel)</span>
+                                <span class="text-xs text-gray-400 uppercase font-semibold block mb-1">{{ __('gateway.app_bugs') }}</span>
                                 @if(!empty($bugs))
                                     <ul class="list-disc list-inside text-xs text-red-300 space-y-1 font-mono">
                                         @foreach($bugs as $bug)
@@ -456,9 +511,9 @@
                             </div>
                         </div>
 
-                        <!-- Colonna 3: Azioni Consigliate -->
+                        <!-- Colonna 3: {{ __('gateway.recommended_actions') }} -->
                         <div class="bg-gray-900/60 rounded p-4 border border-gray-700">
-                            <span class="text-xs text-gray-400 uppercase font-semibold block mb-2">Azioni Consigliate</span>
+                            <span class="text-xs text-gray-400 uppercase font-semibold block mb-2">{{ __('gateway.recommended_actions') }}</span>
                             <p class="text-xs text-gray-200 leading-relaxed">
                                 {{ $azioni ?: 'Nessuna azione richiesta al momento.' }}
                             </p>
@@ -474,7 +529,7 @@
 
         <!-- FASCIA 3: ARCHITETTURA DEL SISTEMA (GRAPHIFY) -->
         <section class="bg-gray-800 rounded-lg p-6 border border-gray-700 shadow mb-8">
-            <h2 class="text-lg font-semibold mb-4 text-indigo-400 uppercase tracking-wider">Architettura del Sistema (Graphify)</h2>
+            <h2 class="text-lg font-semibold mb-4 text-indigo-400 uppercase tracking-wider">{{ __('gateway.graphify_title') }}</h2>
             <iframe src="{{ route('dashboard.graph') }}" class="w-full h-[600px] rounded-lg border border-slate-800" allowfullscreen></iframe>
         </section>
 
@@ -482,21 +537,21 @@
         <section class="mb-8">
             <div class="bg-gray-800 rounded-lg p-6 border border-gray-700 shadow">
                 <div class="flex justify-between items-center mb-4">
-                    <h2 class="text-lg font-semibold text-indigo-400 uppercase tracking-wider">Riepilogo Domini Ecosistema</h2>
-                    <span class="text-xs text-gray-400 font-mono">Totale Domini: {{ count($clicks) }}</span>
+                    <h2 class="text-lg font-semibold text-indigo-400 uppercase tracking-wider">{{ __('gateway.domains_summary_title') }}</h2>
+                    <span class="text-xs text-gray-400 font-mono">{{ __('gateway.total_domains') }}: {{ count($clicks) }}</span>
                 </div>
                 <div class="overflow-x-auto dark-scroll">
                     <table class="w-full text-left text-xs text-gray-300">
                         <thead class="bg-gray-700 text-gray-200 uppercase text-[11px] sticky top-0">
                             <tr>
-                                <th class="px-4 py-3">Dominio Reale</th>
-                                <th class="px-4 py-3">Click (Tot & Oggi)</th>
-                                <th class="px-4 py-3">Unici</th>
-                                <th class="px-4 py-3">Provenienza (IT / Estero)</th>
-                                <th class="px-4 py-3">Top Browser & OS</th>
-                                <th class="px-4 py-3">Ultimo Accesso</th>
-                                <th class="px-4 py-3">Sicurezza & Attacchi</th>
-                                <th class="px-4 py-3 text-right">Azioni</th>
+                                <th class="px-3 py-2.5">{{ __('gateway.col_domain') }}</th>
+                                <th class="px-3 py-2.5"><span class="inline-flex items-center gap-1"><svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>{{ __('gateway.col_humans') }}</span></th>
+                                <th class="px-3 py-2.5"><span class="inline-flex items-center gap-1"><svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"></path></svg>{{ __('gateway.col_bots') }}</span></th>
+                                <th class="px-3 py-2.5">{{ __('gateway.col_uniques') }}</th>
+                                <th class="px-3 py-2.5">{{ __('gateway.col_origin') }}</th>
+                                <th class="px-3 py-2.5">{{ __('gateway.col_client') }}</th>
+                                <th class="px-3 py-2.5">{{ __('gateway.col_security') }}</th>
+                                <th class="px-3 py-2.5 text-right">{{ __('gateway.col_actions') }}</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-700">
@@ -532,36 +587,36 @@
                                     $domainId = data_get($item, 'id');
                                 @endphp
                                 <tr class="hover:bg-gray-750 transition">
-                                    <!-- Dominio Reale -->
-                                    <td class="px-4 py-3">
-                                        <div class="font-medium text-blue-300 flex items-center gap-2">
-                                            <a href="{{ $url }}" target="_blank" class="hover:underline truncate max-w-[180px]" title="{{ $url }}">{{ $slug }}</a>
+                                    @php $botToday = data_get($item, 'bot_today', 0); @endphp
+                                    <!-- Dominio Reale (Compatto senza riga URL sotto) -->
+                                    <td class="px-3 py-2 whitespace-nowrap">
+                                        <div class="font-semibold text-blue-300 flex items-center gap-2">
+                                            <a href="{{ $url }}" target="_blank" class="hover:underline truncate max-w-[190px]" title="{{ $url }}">{{ $slug }}</a>
                                             {!! $statusBadge !!}
                                         </div>
-                                        <div class="text-[11px] text-gray-400 truncate max-w-[200px]" title="{{ $url }}">{{ $url }}</div>
                                     </td>
-                                    <!-- Umani Reali & Bot -->
-                                    <td class="px-4 py-3 font-mono">
-                                        <div class="flex items-center justify-between gap-2">
-                                            <div>
-                                                <div class="font-bold text-white">{{ number_format($humanClicks) }} <span class="text-[10px] text-gray-400 font-normal">umani</span></div>
-                                                @if($humanToday > 0)
-                                                    <span class="inline-block mt-0.5 px-1.5 py-0.5 bg-indigo-950 text-indigo-300 rounded text-[10px] font-semibold">+{{ $humanToday }} oggi</span>
-                                                @else
-                                                    <span class="text-[10px] text-gray-500">0 oggi</span>
-                                                @endif
-                                            </div>
-                                            @if($botClicks > 0)
-                                                <span class="px-1.5 py-0.5 bg-gray-800 text-gray-400 rounded text-[10px] font-mono border border-gray-700" title="Bot filtrati: {{ $botClicks }}">🤖 {{ $botClicks }}</span>
-                                            @endif
+                                    <!-- Umani (Tot / Oggi) -->
+                                    <td class="px-3 py-2 font-mono whitespace-nowrap">
+                                        <div class="inline-flex items-center gap-2">
+                                            <svg class="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                                            <span class="font-bold text-white">{{ number_format($humanClicks) }}</span>
+                                            <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold {{ $humanToday > 0 ? 'bg-emerald-950 text-emerald-300 border border-emerald-800/70' : 'bg-gray-900 text-gray-500' }}">+{{ number_format($humanToday) }}</span>
+                                        </div>
+                                    </td>
+                                    <!-- Bot (Tot / Oggi) -->
+                                    <td class="px-3 py-2 font-mono whitespace-nowrap">
+                                        <div class="inline-flex items-center gap-2">
+                                            <svg class="w-3.5 h-3.5 text-amber-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"></path></svg>
+                                            <span class="font-bold text-amber-300">{{ number_format($botClicks) }}</span>
+                                            <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold {{ $botToday > 0 ? 'bg-rose-950 text-rose-300 border border-rose-800/70' : 'bg-gray-900 text-gray-500' }}">+{{ number_format($botToday) }}</span>
                                         </div>
                                     </td>
                                     <!-- Visitatori Unici -->
-                                    <td class="px-4 py-3 font-mono text-gray-200">
+                                    <td class="px-3 py-2 font-mono text-gray-200 whitespace-nowrap">
                                         {{ number_format($uniques) }}
                                     </td>
                                     <!-- Provenienza (IT / Estero) -->
-                                    <td class="px-4 py-3">
+                                    <td class="px-3 py-2 whitespace-nowrap">
                                         <div class="text-[11px] text-gray-300 mb-1 flex justify-between">
                                             <span>IT: <strong class="text-emerald-400">{{ $itPct }}%</strong></span>
                                             <span>Est: <strong class="text-amber-400">{{ $extPct }}%</strong></span>
@@ -571,28 +626,21 @@
                                             <div class="bg-amber-500 h-1.5" style="width: {{ $extPct }}%"></div>
                                         </div>
                                     </td>
-                                    <!-- Top Browser & OS -->
-                                    <td class="px-4 py-3">
-                                        <div class="text-xs text-gray-200">Browser: <span class="font-semibold text-purple-300">{{ $topB }}</span></div>
-                                        <div class="text-xs text-gray-400">OS: <span class="font-semibold text-blue-200">{{ $topO }}</span></div>
-                                    </td>
-                                    <!-- Ultimo Accesso -->
-                                    <td class="px-4 py-3 font-mono text-[11px] text-gray-400 whitespace-nowrap">
-                                        {{ $lastV ? \Carbon\Carbon::parse($lastV)->diffForHumans() : 'Mai' }}
+                                    <!-- Browser - OS compatto -->
+                                    <td class="px-3 py-2 whitespace-nowrap text-xs">
+                                        <span class="font-semibold text-purple-300">{{ $topB }}</span> <span class="text-gray-500">-</span> <span class="text-blue-200">{{ $topO }}</span>
                                     </td>
                                     <!-- Sicurezza & Attacchi -->
-                                    <td class="px-4 py-3">
-                                        <div class="mb-1">{!! $secBadge !!}</div>
-                                        <div class="text-[11px] text-gray-400 space-x-1">
-                                            <span>Scansioni 404: <strong class="text-gray-200">{{ $scans }}</strong></span>
-                                            <span>•</span>
-                                            <span>Bloccati: <strong class="text-red-400">{{ $attacks }}</strong></span>
+                                    <td class="px-3 py-2 whitespace-nowrap">
+                                        <div class="inline-flex items-center gap-2 text-[11px]">
+                                            {!! $secBadge !!}
+                                            <span class="text-gray-400 font-mono">404:<strong class="text-gray-200">{{ $scans }}</strong> Ban:<strong class="text-red-400">{{ $attacks }}</strong></span>
                                         </div>
                                     </td>
                                     <!-- Azioni -->
-                                    <td class="px-4 py-3 text-right">
-                                        <a href="{{ route('domains.show', $domainId) }}" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded text-xs font-semibold transition shadow inline-flex items-center gap-1">
-                                            <span>Scheda 3 Pilastri</span>
+                                    <td class="px-3 py-2 text-right whitespace-nowrap">
+                                        <a href="{{ route('domains.show', $domainId) }}" class="px-2.5 py-1 bg-indigo-600 hover:bg-indigo-500 text-white rounded text-xs font-semibold transition shadow inline-flex items-center gap-1">
+                                            <span>{{ app()->getLocale() === 'it' ? 'Scheda' : 'Details' }}</span>
                                             &rarr;
                                         </a>
                                     </td>
@@ -609,64 +657,68 @@
         </section>
 
         <!-- Log di Sistema (Apache, Laravel, Fail2Ban) -->
-        <section class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-12">
-            @foreach(array(
-                array('key' => 'apache', 'title' => 'Log di Apache (error.log)', 'color' => 'text-red-400'),
-                array('key' => 'laravel', 'title' => 'Log di Laravel (app)', 'color' => 'text-amber-400'),
-                array('key' => 'fail2ban', 'title' => 'Log di Fail2Ban (Sicurezza)', 'color' => 'text-emerald-400')
-            ) as $card)
-                @php $rows = data_get($systemLogs ?? array(), $card['key'], array()); @endphp
-                <div class="bg-gray-800 rounded-lg p-5 border border-gray-700 shadow flex flex-col justify-between">
+        @php $isItLogs = app()->getLocale() === 'it'; @endphp
+        <section class="grid grid-cols-1 gap-5 mb-12">
+            @foreach([
+                ['key' => 'apache', 'title' => $isItLogs ? 'Log di Apache' : 'Apache Log', 'color' => 'text-red-400'],
+                ['key' => 'laravel', 'title' => $isItLogs ? 'Log di Laravel' : 'Laravel Log', 'color' => 'text-amber-400'],
+                ['key' => 'fail2ban', 'title' => $isItLogs ? 'Log di Fail2Ban' : 'Fail2Ban Log', 'color' => 'text-emerald-400']
+            ] as $card)
+                @php $rows = data_get($systemLogs ?? [], $card['key'], []); @endphp
+                <div class="bg-gray-800 rounded-lg p-4 border border-gray-700 shadow flex flex-col justify-between">
                     <div>
-                        <div class="flex items-center justify-between mb-3">
-                            <a href="{{ route('logs.show', $card['key']) }}" class="text-sm font-bold {{ $card['color'] }} uppercase tracking-wider hover:underline">{{ $card['title'] }}</a>
-                            <div class="flex items-center gap-1.5">
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <a href="{{ route('logs.show', $card['key']) }}" class="text-sm font-bold {{ $card['color'] }} uppercase tracking-wider hover:underline truncate">{{ $card['title'] }}</a>
+                            <div class="flex items-center gap-1.5 flex-shrink-0">
                                 <form action="{{ route('logs.purge', $card['key']) }}" method="POST" class="purge-form"
-                                    @if($card['key'] === 'apache') data-title="Svuota Log Apache" data-message="Confermi lo svuotamento dei log di errore di Apache? Questa operazione cancellerà i record attuali."
-                                    @elseif($card['key'] === 'laravel') data-title="Svuota Log Laravel" data-message="Confermi lo svuotamento dei log applicativi di Laravel? Questa operazione cancellerà il file di log corrente."
-                                    @else data-title="Svuota Log Fail2Ban" data-message="Confermi lo svuotamento dei log di sicurezza Fail2Ban?"
-                                    @endif
+                                    data-title="{{ $isItLogs ? 'Svuota ' . $card['title'] : 'Purge ' . $card['title'] }}"
+                                    data-message="{{ $isItLogs ? 'Confermi lo svuotamento di ' . $card['title'] . '?' : 'Confirm purging ' . $card['title'] . '?' }}"
                                 >
                                     @csrf
-                                    <button type="submit" class="text-[11px] px-2 py-0.5 rounded bg-red-950/80 hover:bg-red-900 text-red-300 border border-red-800">
-                                        @if($card['key'] === 'apache') Svuota Apache
-                                        @elseif($card['key'] === 'laravel') Svuota Laravel
-                                        @else Svuota Fail2Ban
-                                        @endif
+                                    <button type="submit" class="text-[11px] font-semibold px-2.5 py-1 rounded bg-red-950/90 hover:bg-red-800 text-red-300 border border-red-800 transition whitespace-nowrap">
+                                        {{ $isItLogs ? 'Svuota' : 'Purge' }}
                                     </button>
                                 </form>
-                                <a href="{{ route('logs.show', $card['key']) }}" class="text-[11px] px-2 py-0.5 rounded bg-gray-900 hover:bg-gray-700 text-gray-300 border border-gray-700">Dettaglio &rarr;</a>
+                                <a href="{{ route('logs.show', $card['key']) }}" class="text-[11px] font-semibold px-2.5 py-1 rounded bg-gray-900 hover:bg-gray-700 text-gray-200 border border-gray-700 transition whitespace-nowrap">Info</a>
                             </div>
                         </div>
-                        <div class="overflow-x-auto max-h-80 dark-scroll">
-                            <table class="w-full text-left text-xs text-gray-300">
-                                <thead class="bg-gray-700 text-gray-200 uppercase text-[11px] sticky top-0">
+                        <div class="max-h-80 overflow-y-auto dark-scroll">
+                            <table class="w-full table-fixed text-left text-xs text-gray-300">
+                                <thead class="bg-gray-700 text-gray-200 uppercase text-[10px] sticky top-0 z-10">
                                     <tr>
-                                        <th class="px-2.5 py-2 w-32">Timestamp</th>
-                                        <th class="px-2.5 py-2 w-20">Livello</th>
-                                        <th class="px-2.5 py-2">Messaggio</th>
+                                        <th class="px-3 py-2 w-[145px]">{{ $isItLogs ? 'Ora' : 'Time' }}</th>
+                                        <th class="px-2 py-2 w-[85px]">{{ $isItLogs ? 'Livello' : 'Level' }}</th>
+                                        <th class="px-3 py-2">{{ $isItLogs ? 'Messaggio' : 'Message' }}</th>
                                     </tr>
                                 </thead>
-                                <tbody class="divide-y divide-gray-700">
+                                <tbody class="divide-y divide-gray-700/80">
                                     @forelse($rows as $r)
+                                        @php
+                                            $rawTs = (string)data_get($r, 'ts', '--');
+                                            $shortTs = \Illuminate\Support\Str::limit($rawTs, 19, "");
+                                            $lvl = strtoupper((string)data_get($r, 'level', 'INFO'));
+                                            $lvlCls = str_contains($lvl, 'ERR') || str_contains($lvl, 'CRIT') || str_contains($lvl, 'BAN')
+                                                ? 'text-red-400'
+                                                : (str_contains($lvl, 'WARN') || str_contains($lvl, 'NOTIC') ? 'text-amber-300' : 'text-sky-300');
+                                        @endphp
                                         <tr onclick="window.location='{{ route('logs.show', $card['key']) }}'" class="hover:bg-gray-700/60 cursor-pointer syslog-row-{{ $card['key'] }}" title="{{ data_get($r, 'msg') }}">
-                                            <td class="px-2.5 py-2 font-mono text-[11px] text-gray-400 whitespace-nowrap">{{ \Illuminate\Support\Str::limit(data_get($r, 'ts', 'N/D'), 20, '') }}</td>
-                                            <td class="px-2.5 py-2 font-bold text-[10px]">{{ \Illuminate\Support\Str::limit(data_get($r, 'level', 'INFO'), 12, '') }}</td>
-                                            <td class="px-2.5 py-2 font-mono text-[11px] truncate max-w-[180px]">{{ data_get($r, 'msg') }}</td>
+                                            <td class="px-2 py-1.5 font-mono text-[10px] text-gray-400 whitespace-nowrap align-top">{{ $shortTs }}</td>
+                                            <td class="px-1.5 py-1.5 font-bold text-[10px] {{ $lvlCls }} truncate align-top">{{ $lvl }}</td>
+                                            <td class="px-2 py-1.5 font-mono text-[11px] text-gray-200 break-words leading-snug align-top"><div class="truncate">{{ data_get($r, 'msg') }}</div></td>
                                         </tr>
                                     @empty
-                                        <tr><td colspan="3" class="px-3 py-6 text-center text-gray-500">Nessun evento registrato</td></tr>
+                                        <tr><td colspan="3" class="px-3 py-6 text-center text-gray-500">{{ $isItLogs ? 'Nessun evento registrato' : 'No events recorded' }}</td></tr>
                                     @endforelse
                                 </tbody>
                             </table>
                         </div>
                     </div>
-                    <div class="mt-3 pt-2.5 border-t border-gray-700 flex justify-between items-center text-[11px] text-gray-400">
-                        <span id="syslog-info-{{ $card['key'] }}">0 righe</span>
+                    <div class="mt-3 pt-2 border-t border-gray-700 flex justify-between items-center text-[11px] text-gray-400">
+                        <span id="syslog-info-{{ $card['key'] }}">0</span>
                         <div class="flex items-center gap-1.5">
-                            <button type="button" id="syslog-prev-{{ $card['key'] }}" onclick="stepSyslog('{{ $card['key'] }}', -1)" class="px-2 py-1 bg-gray-900 hover:bg-gray-700 text-gray-200 rounded border border-gray-700 disabled:opacity-40">&larr; Prec</button>
-                            <span id="syslog-ind-{{ $card['key'] }}" class="px-2 py-1 bg-gray-900 rounded border border-gray-700 font-mono text-gray-200">1</span>
-                            <button type="button" id="syslog-next-{{ $card['key'] }}" onclick="stepSyslog('{{ $card['key'] }}', 1)" class="px-2 py-1 bg-gray-900 hover:bg-gray-700 text-gray-200 rounded border border-gray-700 disabled:opacity-40">Succ &rarr;</button>
+                            <button type="button" id="syslog-prev-{{ $card['key'] }}" onclick="stepSyslog('{{ $card['key'] }}', -1)" class="px-2 py-0.5 bg-gray-900 hover:bg-gray-700 text-gray-200 rounded border border-gray-700 disabled:opacity-40">&larr;</button>
+                            <span id="syslog-ind-{{ $card['key'] }}" class="px-2 py-0.5 bg-gray-900 rounded border border-gray-700 font-mono text-gray-200">1</span>
+                            <button type="button" id="syslog-next-{{ $card['key'] }}" onclick="stepSyslog('{{ $card['key'] }}', 1)" class="px-2 py-0.5 bg-gray-900 hover:bg-gray-700 text-gray-200 rounded border border-gray-700 disabled:opacity-40">&rarr;</button>
                         </div>
                     </div>
                 </div>
@@ -708,8 +760,8 @@
             function updateStatusBadge(text, bgClass, textClass) {
                 const statusEl = document.getElementById('connection-status');
                 if (statusEl) {
-                    statusEl.textContent = text;
-                    statusEl.className = 'px-3 py-1 rounded text-sm font-semibold ' + bgClass + ' ' + textClass;
+                    // statusEl.textContent = text;
+                    // statusEl.className = 'px-3 py-1 rounded text-sm font-semibold ' + bgClass + ' ' + textClass;
                 }
             }
 
@@ -798,7 +850,9 @@
                     document.getElementById('live-disk-percent').textContent = diskPercent.toFixed(1);
                     document.getElementById('live-disk-used').textContent = formatBytes(disk.used ?? 0);
                     document.getElementById('live-disk-total').textContent = formatBytes(disk.total ?? 0);
-                    document.getElementById('live-disk-bar').style.width = diskPercent + '%';
+                    const diskBar = document.getElementById('live-disk-bar');
+                    diskBar.style.width = diskPercent + '%';
+                    diskBar.className = (diskPercent >= 90 ? 'bg-red-500' : (diskPercent >= 80 ? 'bg-yellow-500' : 'bg-emerald-500')) + ' h-2 rounded-full transition-all duration-300';
 
                     // Services
                     const services = d.services || {};
@@ -819,6 +873,27 @@
                     document.getElementById('sys-apache').textContent = sys.apache_version ?? '--';
                     document.getElementById('sys-postgres').textContent = sys.postgres_version ?? '--';
                     document.getElementById('sys-uptime').textContent = formatUptime(sys.uptime_seconds);
+
+                    const extT = d.external_telemetry || {};
+                    ['macbook_m1', 'rpi4_8gb', 'nas_storage'].forEach(nid => {
+                        const nd = extT[nid];
+                        if (nd && nd.online) {
+                            const cEl = document.getElementById('ext-cpu-' + nid);
+                            const rEl = document.getElementById('ext-ram-' + nid);
+                            const rbEl = document.getElementById('ext-ram-bar-' + nid);
+                            const dEl = document.getElementById('ext-disk-' + nid);
+                            const dbEl = document.getElementById('ext-disk-bar-' + nid);
+                            const uEl = document.getElementById('ext-uptime-' + nid);
+                            const sEl = document.getElementById('ext-status-' + nid);
+                            if (cEl) cEl.textContent = nd.cpu_pct + '%';
+                            if (rEl) rEl.textContent = nd.ram_used_gb + ' / ' + nd.ram_total_gb + ' GB';
+                            if (rbEl && nd.ram_total_gb > 0) rbEl.style.width = Math.min(100, Math.round((nd.ram_used_gb / nd.ram_total_gb) * 100)) + '%';
+                            if (dEl) dEl.textContent = nd.disk_pct + '%';
+                            if (dbEl) dbEl.style.width = Math.min(100, nd.disk_pct) + '%';
+                            if (uEl) uEl.textContent = nd.uptime || '--';
+                            if (sEl) { sEl.textContent = 'LIVE AGENT'; sEl.className = 'font-mono text-emerald-400 font-bold'; }
+                        }
+                    });
 
                 } catch (error) {
                     if (error.name !== 'AbortError') {
@@ -865,7 +940,7 @@
         let metricsPage = 1;
         function renderMetricsPage() {
             const rows = Array.from(document.querySelectorAll('.metric-row'));
-            const total = rows.length, perPage = 10, tp = Math.max(1, Math.ceil(total / perPage));
+            const total = rows.length, perPage = 6, tp = Math.max(1, Math.ceil(total / perPage));
             metricsPage = Math.min(tp, Math.max(1, metricsPage));
             const st = (metricsPage - 1) * perPage;
             rows.forEach((r, i) => { r.style.display = (i >= st && i < st + perPage) ? '' : 'none'; });
